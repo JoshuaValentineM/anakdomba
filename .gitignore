@@ -1,2 +1,7 @@
 AGENTS.md
 first context.md
+
+# Xcode user-local state
+*.xcuserstate
+*.xcbkptlist
+xcuserdata/

@@ -5,6 +5,7 @@
 - Platform: iOS app built with SwiftUI
 - Persistence: SwiftData
 - App purpose: emotion-based Christian reflection flow with verse/song guidance and saved reflection history
+- Current development focus: maximize the iPhone experience and prepare the app for App Store release
 - Current main flow:
   - `ContentView` -> `HomeView` -> `SelectEmotionView` -> `ReflectionView`
   - Saved reflections are shown in `HistoryView`
@@ -20,6 +21,8 @@
   - Includes `Tidak yakin` helper flow
 - [ReflectionView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/Reflection/ReflectionView.swift)
   - Reflection screen with verse, song, step flow, save flow
+- [ReflectionPadLayout.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/Reflection/ReflectionPadLayout.swift)
+  - Experimental regular-width/iPad reflection layout; parked while iPhone polish is prioritized
 - [HistoryView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/History/HistoryView.swift)
   - Reflection history list and navigation back into saved reflections
 - [PrimaryButton.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Components/PrimaryButton.swift)
@@ -50,6 +53,10 @@
   - `Tidak yakin` -> gray
 
 ## Current UX Decisions
+
+### Current Product Focus
+- Prioritize iPhone polish and App Store readiness.
+- Keep the existing iPad reflection layout available, but avoid expanding iPad-specific work until the iPhone flow feels solid.
 
 ### Select Emotion Screen
 - Keep `Bagaimana wajahmu saat ini?` as the navigation title only
@@ -110,6 +117,12 @@
 - Saved reflections should appear in `HistoryView`
 
 ## Session Work Completed
+
+### General cleanup
+- Removed unused view-model files that were no longer connected to the active SwiftUI screens.
+- Removed the default `SwiftUIView.swift` placeholder.
+- Removed the old `SelectEmotion_Old.swift` implementation.
+- Removed unused legacy subviews from `ReflectionView.swift` and `HistoryView.swift`.
 
 ### ReflectionView work
 - Added section titles above verse card and song carousel
