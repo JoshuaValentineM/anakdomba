@@ -232,8 +232,9 @@ struct ReflectionView: View {
                 Button(action: {
                     showDiscardAlert = true
                 }) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
+                    Label("Kembali", systemImage: "chevron.left")
+                        .font(.headline)
+                        .labelStyle(.iconOnly)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -376,7 +377,8 @@ struct VerseCard: View {
     var body: some View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(verse.reference)
-                .font(.system(size: 28, weight: .semibold))
+                .font(.title2)
+                .fontWeight(.semibold)
             
             Text("\"\(verse.text)\"")
                 .font(.body)
@@ -674,7 +676,8 @@ struct WizardStepView: View {
             HStack {
                 Spacer()
                 Text("\(stepTitles[step])")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.title2)
+                    .bold()
                 Spacer()
             }
             
@@ -781,7 +784,7 @@ struct WizardStepView: View {
                     currentStep -= 1
                 } label: {
                     Text("Sebelumnya")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.headline)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
                         .glassEffect()
@@ -797,7 +800,7 @@ struct WizardStepView: View {
                     currentStep += 1
                 } label: {
                     Text("Selanjutnya")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.headline)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
                         .glassEffect()

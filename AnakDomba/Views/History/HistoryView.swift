@@ -85,7 +85,7 @@ struct HistoryView: View {
                     VStack(spacing: 16) {
                         Spacer()
                         Image(systemName: "clock")
-                            .font(.system(size: 48))
+                            .font(.largeTitle)
                             .foregroundColor(.secondary)
                         Text("Belum ada refleksi")
                             .font(.headline)
@@ -176,7 +176,8 @@ struct FilterChip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 14, weight: .medium))
+                .font(.subheadline)
+                .fontWeight(.medium)
                 .foregroundColor(isSelected ? AppTheme.inverseText(for: colorScheme) : .primary)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -222,12 +223,12 @@ struct HistoryCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(reflection.emotionEmoji)
-                    .font(.system(size: 20))
+                    .font(.title3)
                 Text(reflection.emotionLabel)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.headline)
                 Spacer()
                 Text(reflection.createdAt.formatted(date: .abbreviated, time: .omitted))
-                    .font(.system(size: 12))
+                    .font(.caption)
                     .foregroundColor(.secondary)
             }
             

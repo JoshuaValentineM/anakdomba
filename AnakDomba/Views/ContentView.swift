@@ -170,8 +170,10 @@ struct PlusButton: View {
                     Circle()
                         .stroke(AppTheme.cardStroke(for: colorScheme), lineWidth: 1)
                 )
-            Text("+")
-                .font(.system(size: 90))
+            Image(systemName: "plus")
+                .font(.largeTitle)
+                .fontWeight(.semibold)
+                .accessibilityHidden(true)
         }
     }
 }

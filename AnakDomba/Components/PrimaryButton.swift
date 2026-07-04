@@ -24,7 +24,7 @@ struct PrimaryButton: View {
         
         Button(action: action) {
             Text(title)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.headline)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .frame(width: width, height: height)

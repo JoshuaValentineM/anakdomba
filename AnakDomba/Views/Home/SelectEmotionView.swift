@@ -163,11 +163,6 @@ struct SelectEmotionView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 
-                // Title
-                //                Text("Bagaimana wajahmu saat ini?")
-                //                    .font(.system(size: 24, weight: .bold))
-                //                    .frame(maxWidth: .infinity, alignment: .leading)
-                
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(emotions) { emotion in
@@ -312,10 +307,10 @@ struct SelectEmotionView: View {
             Spacer(minLength: 0)
             
             Text(emotion.emoji)
-                .font(.system(size: 56))
+                .font(.largeTitle)
             
             Text(emotion.label)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(colorScheme == .dark ? AppTheme.inverseText(for: colorScheme) : .primary)
             
             Spacer(minLength: 0)
@@ -327,11 +322,11 @@ struct SelectEmotionView: View {
     func emotionCardBack(emotion: Emotion, descriptionText: String, keywordText: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(emotion.label)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(colorScheme == .dark ? AppTheme.inverseText(for: colorScheme) : .primary)
             
             Text(descriptionText)
-                .font(.system(size: 11, weight: .medium))
+                .font(.caption)
                 .foregroundStyle(colorScheme == .dark ? AppTheme.secondaryInverseText(for: colorScheme) : .secondary)
                 .lineLimit(4)
                 .multilineTextAlignment(.leading)
@@ -339,7 +334,7 @@ struct SelectEmotionView: View {
             Spacer(minLength: 0)
             
             Text(keywordText)
-                .font(.system(size: 10, weight: .medium))
+                .font(.caption2)
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.72) : .secondary)
                 .lineLimit(3)
                 .multilineTextAlignment(.leading)
@@ -383,10 +378,10 @@ struct SelectEmotionView: View {
                         Spacer()
                         
                         Text("🤔")
-                            .font(.system(size: 80))
+                            .font(.largeTitle)
                         
                         Text("Dari apa yang telah terjadi ini,\njadi apa yang kamu rasakan?")
-                            .font(.system(size: 20, weight: .medium))
+                            .font(.title3)
                             .multilineTextAlignment(.center)
                             .foregroundColor(.primary)
                         
@@ -399,7 +394,7 @@ struct SelectEmotionView: View {
                             beforeYouBeginText = nil
                         }) {
                                 Text("Kembali ke pilihan")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.headline)
                                     .foregroundColor(AppTheme.inverseText(for: colorScheme))
                                     .frame(maxWidth: .infinity)
                                     .padding()
@@ -418,7 +413,7 @@ struct SelectEmotionView: View {
                             
                             VStack(spacing: 14) {
                                 Image(systemName: "sparkles.rectangle.stack")
-                                    .font(.system(size: 34))
+                                    .font(.title)
                                     .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.9) : .primary)
                                 
                                 Text("Belum ada perasaan yang cukup cocok dari ceritamu.")
@@ -440,7 +435,7 @@ struct SelectEmotionView: View {
                                 beforeYouBeginText = nil
                             }) {
                                 Text("Kembali pilih perasaan")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.headline)
                                     .foregroundColor(AppTheme.inverseText(for: colorScheme))
                                     .frame(maxWidth: .infinity)
                                     .padding()
@@ -450,7 +445,7 @@ struct SelectEmotionView: View {
                             .padding(.horizontal, 24)
                         } else {
                             Text("Berdasarkan tulisanmu,\nmungkin kamu merasa:")
-                                .font(.system(size: 20, weight: .medium))
+                                .font(.title3)
                                 .multilineTextAlignment(.center)
                                 .foregroundColor(.primary)
                                 .padding(.top, 40)
@@ -504,12 +499,13 @@ struct SelectEmotionView: View {
                     // Step 1: Input
                     VStack(spacing: 24) {
                         Text("Apa yang sedang terjadi?")
-                            .font(.system(size: 24, weight: .bold))
+                            .font(.title2)
+                            .bold()
                             .foregroundColor(.primary)
                             .padding(.top, 40)
                         
                         Text("Tuliskan apa yang ada di pikiran dan hatimu")
-                            .font(.system(size: 14))
+                            .font(.subheadline)
                             .foregroundColor(.secondary)
                         
                         TextEditor(text: $confusedInput)
@@ -533,7 +529,7 @@ struct SelectEmotionView: View {
                             }
                         }) {
                             Text("Lanjutkan")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.headline)
                                 .foregroundColor(confusedInput.isEmpty ? .secondary : AppTheme.inverseText(for: colorScheme))
                                 .frame(maxWidth: .infinity)
                                 .padding()
@@ -560,10 +556,11 @@ struct SelectEmotionView: View {
     func suggestionChipLarge(_ emotion: Emotion) -> some View {
         VStack(spacing: 8) {
             Text(emotion.emoji)
-                .font(.system(size: 40))
+                .font(.title)
             
             Text(emotion.label)
-                .font(.system(size: 14, weight: .medium))
+                .font(.subheadline)
+                .fontWeight(.medium)
                 .foregroundColor(AppTheme.inverseText(for: colorScheme))
         }
         .frame(maxWidth: .infinity)
