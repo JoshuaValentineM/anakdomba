@@ -11,18 +11,23 @@ import SwiftData
 enum HomeRoute: Hashable {
     case selectEmotion
     case reflection(Emotion)
+    case settings
 }
 
-private let dailyVerses: [(reference: String, text: String)] = [
-    ("Mazmur 139:23-24", "Selidikilah aku, ya Allah, dan kenallah hatiku, ujilah aku dan kenallah pikiran-pikiranku; lihatlah, apakah jalanku serong, dan tuntunlah aku di jalan yang kekal!"),
-    ("Mazmur 62:8", "Percayalah kepada-Nya setiap waktu, hai umat, curahkanlah terpancar kehidupan."),
-    ("Mazmur 42:11", "Mengapa engkau tertekan, hai jiwaku, dan mengapa engkau gelisah di dalam diriku? Berharaplah kepada Allah! Sebab aku bersyukur lagi kepada-Nya, penolongku dan Allahku!"),
-    ("Filipi 4:6-7", "Janganlah hendaknya kamu kuatir tentang apapun juga, tetapi nyatakanlah dalam segala hal keinginanmu kepada Allah dalam doa dan permohonan dengan ucapan syukur."),
-    ("1 Petrus 5:7", "Serahkanlah segala kekuatiranmu kepada-Nya, pues Ia yang memelihara kamu."),
-    ("Mazmur 94:19", "Apabila bertambah banyak pikiran dalam batinku, penghiburan-Mu menyukakan jiwaku."),
-    ("Mazmur 34:18", "TUHAN itu dekat kepada orang-orang yang patah hati, dan Ia menyelamatkan orang-orang yang remuk jiwanya."),
-    ("Ratapan 3:22-23", "Tak berkesudahan kasih setia TUHAN, tak habis-habisnya rahmat-Mu, selalu baru tiap pagi; besar kesetiaan-Mu!"),
-    ("Mazmur 62:8", "Percayalah kepada-Nya setiap waktu, hai umat, curahkanlah isi hatimu di hadapan-Nya; Allah，ialah tempat perlindungan kita.")
+private struct DailyDevotionalFocus {
+    let reference: String
+    let prompt: String
+}
+
+private let dailyDevotionalFocuses: [DailyDevotionalFocus] = [
+    DailyDevotionalFocus(reference: "Mazmur 139:23-24", prompt: "Minta Tuhan menolongmu melihat isi hati dengan jujur dan lembut."),
+    DailyDevotionalFocus(reference: "Mazmur 62:8", prompt: "Curahkan isi hatimu kepada Tuhan tanpa perlu merapikannya terlebih dahulu."),
+    DailyDevotionalFocus(reference: "Mazmur 42:11", prompt: "Perhatikan bagian hatimu yang gelisah, lalu arahkan lagi kepada pengharapan."),
+    DailyDevotionalFocus(reference: "Filipi 4:6-7", prompt: "Ubah satu kekhawatiran menjadi doa yang sederhana dan penuh syukur."),
+    DailyDevotionalFocus(reference: "1 Petrus 5:7", prompt: "Sebutkan beban yang ingin kamu serahkan kepada Tuhan hari ini."),
+    DailyDevotionalFocus(reference: "Mazmur 94:19", prompt: "Cari satu penghiburan kecil dari Tuhan di tengah pikiran yang ramai."),
+    DailyDevotionalFocus(reference: "Mazmur 34:18", prompt: "Datanglah apa adanya, terutama pada bagian hati yang sedang patah."),
+    DailyDevotionalFocus(reference: "Ratapan 3:22-23", prompt: "Ingat satu rahmat baru yang Tuhan berikan untuk hari ini.")
 ]
 
 struct ContentView: View {
@@ -45,6 +50,8 @@ struct ContentView: View {
                                     homePath = NavigationPath()
                                 }
                             )
+                        case .settings:
+                            SettingsView()
                         }
                     }
             }
@@ -64,60 +71,89 @@ struct ContentView: View {
 
 struct HomeView: View {
     @Environment(\.colorScheme) private var colorScheme
-    @State private var dailyVerse: (reference: String, text: String)
+    @State private var dailyFocus: DailyDevotionalFocus
     
     init() {
-        _dailyVerse = State(initialValue: dailyVerses.randomElement()!)
+        _dailyFocus = State(initialValue: dailyDevotionalFocuses.randomElement()!)
     }
     
     var body: some View {
-        VStack(spacing: 16) {
-            Image(colorScheme == .dark ? "Anak_Domba_Horizontal_Logo_White_v2" : "Anak_Domba_Horizontal_Logo_Black")
-                .resizable()
-                .scaledToFit()
-                .padding(.trailing)
-
-            VStack(spacing: 12) {
-                Spacer()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+//                Image(colorScheme == .dark ? "Anak_Domba_Horizontal_Logo_White_v2" : "Anak_Domba_Horizontal_Logo_Black")
+//                    .resizable()
+//                    .scaledToFit()
+//                    .frame(maxWidth: 260)
+//                    .accessibilityLabel("Anak Domba")
                 
-                Spacer()
-
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Datang apa adanya.")
+                        .font(.largeTitle)
+                        .bold()
+                    
+                    Text("Pilih perasaanmu, renungkan firman, lalu simpan catatan pribadimu.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                
                 NavigationLink(value: HomeRoute.selectEmotion) {
-                    PlusButton()
+                    Label("Mulai Refleksi", systemImage: "plus.circle.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(AppTheme.primaryButtonTint(for: nil, scheme: colorScheme))
+                        )
+                        .foregroundStyle(AppTheme.inverseText(for: colorScheme))
                 }
                 .buttonStyle(.plain)
-                .padding(4)
-
-                Text("Mulai Refleksi")
-                    .font(.system(size: 30))
                 
-                Spacer()
-                VStack(spacing: 8) {
-                    Text(dailyVerse.reference)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.secondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    Label("Sapaan hari ini", systemImage: "book.closed")
+                        .font(.headline)
                     
-                    Text("\"\(dailyVerse.text)\"")
+                    Text(dailyFocus.reference)
+                        .font(.title3)
+                        .bold()
+                    
+                    Text(dailyFocus.prompt)
                         .font(.body)
                         .fontDesign(.serif)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 16)
+                        .foregroundStyle(.secondary)
+                    
+                    Divider()
+                    
+                    Text("Saat siap, mulai dari emosi yang paling dekat dengan keadaanmu sekarang.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
-                .padding()
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: 20)
+                    RoundedRectangle(cornerRadius: 16)
                         .fill(AppTheme.cardElevatedBackground(for: colorScheme))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20)
+                    RoundedRectangle(cornerRadius: 16)
                         .stroke(AppTheme.cardStroke(for: colorScheme), lineWidth: 1)
                 )
-                .shadow(color: AppTheme.softShadow(for: colorScheme), radius: 14, y: 8)
-                Spacer()
+                .shadow(color: AppTheme.softShadow(for: colorScheme), radius: 10, y: 5)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(AppTheme.baseBackground(for: colorScheme).ignoresSafeArea())
+        .navigationTitle("Beranda")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                NavigationLink(value: HomeRoute.settings) {
+                    Label("Pengaturan", systemImage: "gearshape")
+                        .labelStyle(.iconOnly)
+                }
             }
         }
-        .padding()
-        .background(AppTheme.baseBackground(for: colorScheme).ignoresSafeArea())
     }
 }
 

@@ -31,6 +31,10 @@ struct ReflectionView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @AppStorage(ReminderStorage.hasPromptedAfterFirstSaveKey) private var hasPromptedForReminder = false
+    @AppStorage(ReminderStorage.isEnabledKey) private var remindersEnabled = false
+    @AppStorage(ReminderStorage.hourKey) private var reminderHour = 8
+    @AppStorage(ReminderStorage.minuteKey) private var reminderMinute = 0
     
     @State private var presenceText: String = ""
     @State private var gratitudeText: String = ""
@@ -46,6 +50,9 @@ struct ReflectionView: View {
     @State private var savedReflection: UserReflection?
     @State private var isEditingMode: Bool = false
     @State private var currentStep: Int = 0
+    @State private var showReminderOffer = false
+    @State private var reminderTime = Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? Date()
+    @State private var reminderMessage: String?
     
     private var hasChanges: Bool {
         !gratitudeText.isEmpty || !reviewText.isEmpty || !verseReflectionText.isEmpty || !songReflectionText.isEmpty || !actionText.isEmpty
@@ -72,8 +79,11 @@ struct ReflectionView: View {
             existing.verseReflectionText = verseReflectionText
             existing.songReflectionText = songReflectionText
             existing.actionText = actionText
+            existing.updatedAt = Date()
             do {
                 try modelContext.save()
+                savedReflection = existing
+                showReminderOffer = false
                 NotificationCenter.default.post(name: .reflectionDidSave, object: nil)
                 showSaveModal = true
             } catch {
@@ -84,7 +94,7 @@ struct ReflectionView: View {
                 emotionLabel: selectedEmotion.label,
                 emotionEmoji: selectedEmotion.emoji,
                 verseReference: verse.reference,
-                verseText: verse.text,
+                verseText: verse.prompt,
                 songTitle: song.title,
                 songArtist: song.artist,
                 presenceText: presenceText,
@@ -99,6 +109,9 @@ struct ReflectionView: View {
                 try modelContext.save()
                 savedReflection = reflection
                 isEditingMode = true
+                showReminderOffer = !hasPromptedForReminder && !remindersEnabled
+                hasPromptedForReminder = true
+                syncReminderDateFromStorage()
                 NotificationCenter.default.post(name: .reflectionDidSave, object: nil)
                 showSaveModal = true
             } catch {
@@ -115,6 +128,49 @@ struct ReflectionView: View {
             }
         } else {
             dismiss()
+        }
+    }
+    
+    private func syncReminderDateFromStorage() {
+        reminderTime = Calendar.current.date(
+            from: DateComponents(hour: reminderHour, minute: reminderMinute)
+        ) ?? reminderTime
+    }
+    
+    private func enableReminderFromSummary() async {
+        let components = Calendar.current.dateComponents([.hour, .minute], from: reminderTime)
+        reminderHour = components.hour ?? reminderHour
+        reminderMinute = components.minute ?? reminderMinute
+        reminderMessage = nil
+        
+        do {
+            let status = await ReminderScheduler.authorizationStatus()
+            let granted: Bool
+            
+            if status == .authorized || status == .provisional {
+                granted = true
+            } else if status == .denied {
+                granted = false
+            } else {
+                granted = try await ReminderScheduler.requestAuthorization()
+            }
+            
+            guard granted else {
+                remindersEnabled = false
+                reminderMessage = "Izin notifikasi belum diberikan."
+                return
+            }
+            
+            try await ReminderScheduler.scheduleDailyReminder(
+                hour: reminderHour,
+                minute: reminderMinute
+            )
+            remindersEnabled = true
+            showReminderOffer = false
+            reminderMessage = "Pengingat harian sudah dijadwalkan."
+        } catch {
+            remindersEnabled = false
+            reminderMessage = "Pengingat gagal dijadwalkan."
         }
     }
     
@@ -193,48 +249,24 @@ struct ReflectionView: View {
             Text("Perubahan kamu tidak akan tersimpan jika kamu keluar sebelum menyimpan data.")
         }
         .sheet(isPresented: $showSaveModal) {
-            VStack(spacing: 20) {
-                Spacer()
-                
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 56))
-                    .foregroundColor(.green)
-                
-                Text("Tersimpan!")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                
-                Text("Refleksi kamu telah disimpan ke riwayat.")
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
-                
-                Spacer()
-                
-                VStack(spacing: 12) {
-                    PrimaryButton(
-                        title: "Tutup Refleksi",
-                        isEnabled: true,
-                        color: AppTheme.primaryButtonTint(for: selectedEmotion, scheme: colorScheme)
-                    ) {
-                        closeToHome()
+            SaveSummaryView(
+                emotion: selectedEmotion,
+                verseReference: savedReflection?.verseReference ?? selectedVerse?.reference ?? "",
+                actionText: actionText,
+                showReminderOffer: showReminderOffer,
+                reminderTime: $reminderTime,
+                reminderMessage: reminderMessage,
+                onEnableReminder: {
+                    Task {
+                        await enableReminderFromSummary()
                     }
-                    .frame(maxWidth: .infinity)
-                    
-                    Button("Lanjutkan Refleksi") {
-                        showSaveModal = false
-                    }
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 12)
+                },
+                onClose: closeToHome,
+                onContinue: {
+                    showSaveModal = false
                 }
-                .padding(.horizontal)
-            }
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(AppTheme.baseBackground(for: colorScheme))
-            .presentationDetents([.medium])
+            )
+            .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
         .onAppear {
@@ -336,9 +368,10 @@ struct VerseCard: View {
             Text(verse.reference)
                 .font(.system(size: 28, weight: .semibold))
             
-            Text("\"\(verse.text)\"")
+            Text(verse.prompt)
                 .font(.body)
                 .fontDesign(.serif)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -411,6 +444,143 @@ struct SongCarousel: View {
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .frame(height: 100)
+    }
+}
+
+struct SaveSummaryView: View {
+    let emotion: Emotion
+    let verseReference: String
+    let actionText: String
+    let showReminderOffer: Bool
+    @Binding var reminderTime: Date
+    let reminderMessage: String?
+    let onEnableReminder: () -> Void
+    let onClose: () -> Void
+    let onContinue: () -> Void
+    
+    @Environment(\.colorScheme) private var colorScheme
+    
+    private var actionSummary: String {
+        let trimmed = actionText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "Kamu bisa kembali menuliskan langkah kecilmu saat sudah siap." : trimmed
+    }
+    
+    var body: some View {
+        VStack(spacing: 18) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.title)
+                            .foregroundStyle(.green)
+                        
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Refleksimu tersimpan")
+                                .font(.title2)
+                                .bold()
+                            Text("Catatan ini tetap pribadi di riwayatmu.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    
+                    SummaryRow(
+                        title: "Perasaan",
+                        value: "\(emotion.emoji) \(emotion.label)"
+                    )
+                    
+                    SummaryRow(
+                        title: "Referensi firman",
+                        value: verseReference.isEmpty ? "Belum tersedia" : verseReference
+                    )
+                    
+                    SummaryRow(
+                        title: "Langkah berikutnya",
+                        value: actionSummary
+                    )
+                    
+                    if showReminderOffer {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("Mau diingatkan besok?", systemImage: "bell.badge")
+                                .font(.headline)
+                            
+                            Text("Pilih waktu yang tenang untuk kembali mengambil beberapa menit bersama Tuhan.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            
+                            DatePicker("Waktu", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                            
+                            Button {
+                                onEnableReminder()
+                            } label: {
+                                Label("Aktifkan Pengingat", systemImage: "bell")
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(AppTheme.primaryButtonTint(for: emotion, scheme: colorScheme))
+                        }
+                        .padding(16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(AppTheme.cardElevatedBackground(for: colorScheme))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(AppTheme.cardStroke(for: colorScheme), lineWidth: 1)
+                        )
+                    }
+                    
+                    if let reminderMessage {
+                        Text(reminderMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(20)
+            }
+            
+            VStack(spacing: 10) {
+                PrimaryButton(
+                    title: "Tutup Refleksi",
+                    isEnabled: true,
+                    color: AppTheme.primaryButtonTint(for: emotion, scheme: colorScheme)
+                ) {
+                    onClose()
+                }
+                .frame(maxWidth: .infinity)
+                
+                Button("Lanjutkan Refleksi") {
+                    onContinue()
+                }
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .padding(.vertical, 10)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+        }
+        .background(AppTheme.baseBackground(for: colorScheme))
+    }
+}
+
+private struct SummaryRow: View {
+    let title: String
+    let value: String
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+            
+            Text(value)
+                .font(.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 

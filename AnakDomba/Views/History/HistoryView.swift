@@ -203,6 +203,21 @@ struct HistoryCardView: View {
         }
     }
     
+    private var previewText: String {
+        let actionText = reflection.actionText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let reviewText = reflection.reviewText.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        if !actionText.isEmpty {
+            return actionText
+        }
+        
+        if !reviewText.isEmpty {
+            return reviewText
+        }
+        
+        return "Refleksi pribadi tersimpan."
+    }
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -216,11 +231,11 @@ struct HistoryCardView: View {
                     .foregroundColor(.secondary)
             }
             
-            Text(reflection.verseText.prefix(80) + "...")
+            Text(previewText)
                 .font(.body)
                 .lineLimit(2)
             
-            Text("- \(reflection.verseReference)")
+            Text(reflection.verseReference)
                 .font(.caption)
                 .foregroundColor(.secondary)
             

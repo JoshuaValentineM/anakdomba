@@ -3,17 +3,18 @@
 ## Project Summary
 - Project: `AnakDomba`
 - Platform: iOS app built with SwiftUI
-- Persistence: SwiftData
+- Persistence: SwiftData with private CloudKit sync on the main `AnakDomba` target
 - App purpose: emotion-based Christian reflection flow with verse/song guidance and saved reflection history
 - Current development focus: maximize the iPhone experience and prepare the app for App Store release
 - Current main flow:
   - `ContentView` -> `HomeView` -> `SelectEmotionView` -> `ReflectionView`
   - Saved reflections are shown in `HistoryView`
+  - Home gear opens `SettingsView` for reminders, notification status, and iCloud status
 
 ## Important Files
 - [AnakDombaApp.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/AnakDombaApp.swift)
   - App entry point
-  - Provides `.modelContainer(for: UserReflection.self)`
+  - Provides SwiftData `ModelContainer` configured for `iCloud.com.joshuamanik.anakdomba`
 - [ContentView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/ContentView.swift)
   - Main tab structure for Home and History
 - [SelectEmotionView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/Home/SelectEmotionView.swift)
@@ -25,6 +26,10 @@
   - Experimental regular-width/iPad reflection layout; parked while iPhone polish is prioritized
 - [HistoryView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/History/HistoryView.swift)
   - Reflection history list and navigation back into saved reflections
+- [SettingsView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/Settings/SettingsView.swift)
+  - Reminder setup, notification permission status, and iCloud account status
+- [ReminderScheduler.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Services/ReminderScheduler.swift)
+  - Local daily devotional reminder scheduling
 - [PrimaryButton.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Components/PrimaryButton.swift)
   - Reusable button with glass effect
 - [Reflection.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Models/Reflection.swift)
@@ -57,6 +62,9 @@
 ### Current Product Focus
 - Prioritize iPhone polish and App Store readiness.
 - Keep the existing iPad reflection layout available, but avoid expanding iPad-specific work until the iPhone flow feels solid.
+- V1 is iPhone-only for the main `AnakDomba` target.
+- Reflection notes are private user content; v1 has no sharing/export/public account surface.
+- Bible content should stay reference-only unless licensing is verified. Use original devotional prompts in the UI.
 
 ### Select Emotion Screen
 - Keep `Bagaimana wajahmu saat ini?` as the navigation title only
@@ -198,3 +206,5 @@
 - Re-verify `SelectEmotionView` card gestures in simulator after any future edits
 - Re-verify `Tidak yakin` helper sheet spacing and centering on smaller devices
 - Re-verify history persistence after bigger SwiftData/model changes
+- Test CloudKit sync on two signed-in devices/simulators before App Store submission
+- Archive the main `AnakDomba` target after Apple Developer portal capabilities/profiles are confirmed

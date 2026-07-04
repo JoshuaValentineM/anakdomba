@@ -10,30 +10,30 @@ import Foundation
 
 @Model
 final class UserReflection {
-    var id: UUID
-    var emotionLabel: String
-    var emotionEmoji: String
-    var verseReference: String
-    var verseText: String
-    var songTitle: String
-    var songArtist: String
-    var presenceText: String
-    var gratitudeText: String
-    var reviewText: String
-    var verseReflectionText: String
-    var songReflectionText: String
-    var actionText: String
-    var createdAt: Date
-    var updatedAt: Date
+    var id: UUID = UUID()
+    var emotionLabel: String = ""
+    var emotionEmoji: String = ""
+    var verseReference: String = ""
+    var verseText: String = ""
+    var songTitle: String = ""
+    var songArtist: String = ""
+    var presenceText: String = ""
+    var gratitudeText: String = ""
+    var reviewText: String = ""
+    var verseReflectionText: String = ""
+    var songReflectionText: String = ""
+    var actionText: String = ""
+    var createdAt: Date = Date()
+    var updatedAt: Date = Date()
     
     init(
         id: UUID = UUID(),
-        emotionLabel: String,
-        emotionEmoji: String,
-        verseReference: String,
-        verseText: String,
-        songTitle: String,
-        songArtist: String,
+        emotionLabel: String = "",
+        emotionEmoji: String = "",
+        verseReference: String = "",
+        verseText: String = "",
+        songTitle: String = "",
+        songArtist: String = "",
         presenceText: String = "",
         gratitudeText: String = "",
         reviewText: String = "",
