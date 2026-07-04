@@ -64,6 +64,22 @@ struct SettingsView: View {
             } header: {
                 Text("Privasi")
             }
+            
+            Section {
+                Text(BibleTranslation.tb1974.attribution)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                
+                Text("Lagu rohani ditampilkan sebagai metadata rekomendasi saja: judul dan artis. AnakDomba tidak menyediakan lirik, audio, album art, tautan streaming, atau pemutaran musik.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                
+                Text("Refleksi pribadi tetap berada di perangkat dan iCloud pengguna saat sinkronisasi tersedia. Pengingat bersifat opsional dan lokal.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Tentang Konten")
+            }
         }
         .navigationTitle("Pengaturan")
         .navigationBarTitleDisplayMode(.inline)

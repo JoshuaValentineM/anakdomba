@@ -79,6 +79,10 @@ struct ReflectionView: View {
             existing.verseReflectionText = verseReflectionText
             existing.songReflectionText = songReflectionText
             existing.actionText = actionText
+            existing.verseReference = verse.reference
+            existing.verseText = verse.text
+            existing.songTitle = song.title
+            existing.songArtist = song.artist
             existing.updatedAt = Date()
             do {
                 try modelContext.save()
@@ -94,7 +98,7 @@ struct ReflectionView: View {
                 emotionLabel: selectedEmotion.label,
                 emotionEmoji: selectedEmotion.emoji,
                 verseReference: verse.reference,
-                verseText: verse.prompt,
+                verseText: verse.text,
                 songTitle: song.title,
                 songArtist: song.artist,
                 presenceText: presenceText,
@@ -286,7 +290,13 @@ struct ReflectionView: View {
                     
                     let savedSong = content?.songs.first {
                         $0.title == existing.songTitle && $0.artist == existing.songArtist
-                    } ?? Song(title: existing.songTitle, artist: existing.songArtist)
+                    } ?? Song(
+                        title: existing.songTitle,
+                        artist: existing.songArtist,
+                        category: .devotional,
+                        themes: [],
+                        sourceStatus: .needsReview
+                    )
                     
                     songs = displayedSongs(from: content?.songs ?? [], preferredSong: savedSong)
                 }
@@ -364,13 +374,20 @@ struct VerseCard: View {
     @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 10) {
             Text(verse.reference)
                 .font(.system(size: 28, weight: .semibold))
             
-            Text(verse.prompt)
+            Text("\"\(verse.text)\"")
                 .font(.body)
                 .fontDesign(.serif)
+            
+            Text(verse.prompt)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            
+            Text(verse.translation.attribution)
+                .font(.caption2)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

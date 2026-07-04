@@ -5,7 +5,7 @@
 //  Created by Joshua Valentine Manik on 17/04/26.
 //
 
-import SwiftUI
+import Foundation
 
 struct ReflectionSection {
     let title: String
@@ -14,18 +14,36 @@ struct ReflectionSection {
 }
 
 struct EmotionContent: Identifiable {
-    let id = UUID()
+    let id: String
     let verses: [Verse]
     let songs: [Song]
     let presenceTemplate: String
     let sections: [ReflectionSection]
     
+    var verifiedVerses: [Verse] {
+        verses.filter { $0.sourceStatus == .verified }
+    }
+    
     var randomVerse: Verse {
-        verses.randomElement()!
+        (verifiedVerses.isEmpty ? verses : verifiedVerses).randomElement()!
     }
     
     var randomSong: Song {
         songs.randomElement()!
+    }
+    
+    init(
+        id: String,
+        verses: [Verse],
+        songs: [Song],
+        presenceTemplate: String,
+        sections: [ReflectionSection]
+    ) {
+        self.id = id
+        self.verses = verses
+        self.songs = songs
+        self.presenceTemplate = presenceTemplate
+        self.sections = sections
     }
     
     func getPresenceText() -> String {
@@ -34,410 +52,284 @@ struct EmotionContent: Identifiable {
     }
 }
 
-// MARK: - Emotion Content Data
-// EmotionContents.swift
-// Verse entries intentionally store references only. The app displays original
-// devotional prompts instead of unverified full Bible text for v1.
-// Song entries are metadata references only; no lyrics or audio are shipped.
+private func commonSections(for emotion: String, gratitudePlaceholder: String = "Tulis hal yang disyukuri hari ini...") -> [ReflectionSection] {
+    [
+        ReflectionSection(title: "Ucapan Syukur", placeholder: gratitudePlaceholder, isEditable: true),
+        ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa \(emotion.lowercased())?", isEditable: true),
+        ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami atau lakukan sehingga merasa \(emotion.lowercased())?", isEditable: true),
+        ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang Tuhan tunjukkan melalui ayat ini?", isEditable: true),
+        ReflectionSection(title: "Resolusi", placeholder: "Langkah kecil apa yang akan kamu lakukan setelah refleksi ini?", isEditable: true)
+    ]
+}
 
+private func verifiedVerse(
+    reference: String,
+    text: String,
+    prompt: String,
+    themes: [ContentTheme]
+) -> Verse {
+    Verse(
+        reference: reference,
+        text: text,
+        prompt: prompt,
+        themes: themes,
+        sourceStatus: .verified
+    )
+}
+
+private func verifiedSong(
+    title: String,
+    artist: String,
+    category: SongCategory,
+    themes: [ContentTheme]
+) -> Song {
+    Song(
+        title: title,
+        artist: artist,
+        category: category,
+        themes: themes,
+        sourceStatus: .verified
+    )
+}
+
+// Full verse text uses TB © LAI 1974 and must stay below LAI usage limits.
+// Song entries are metadata references only: no lyrics, audio, album art, or external playback links.
 let emotionContents: [String: EmotionContent] = [
-
-    // ─────────────────────────────────────────────
-    // SENANG  –  Sukacita, syukur, pujian
-    // ─────────────────────────────────────────────
     "Senang": EmotionContent(
+        id: "senang",
         verses: [
-            Verse(reference: "Yeremia 29:11"),
-            Verse(reference: "Matius 5:12"),
-            Verse(reference: "Mazmur 23:1-2"),
-            Verse(reference: "Filipi 4:4"),
-            Verse(reference: "Mazmur 118:24"),
-            Verse(reference: "Nehemia 8:10"),
-            Verse(reference: "Yohanes 15:11"),
-            Verse(reference: "Roma 15:13"),
-            Verse(reference: "Mazmur 16:11"),
-            Verse(reference: "1 Tesalonika 5:16-18"),
-            Verse(reference: "Mazmur 37:4"),
-            Verse(reference: "Mazmur 126:3"),
-            Verse(reference: "Zefanya 3:17"),
-            Verse(reference: "Habakuk 3:18"),
-            Verse(reference: "Yesaya 61:10"),
-            Verse(reference: "Mazmur 30:12"),
-            Verse(reference: "Roma 8:28"),
-            Verse(reference: "Mazmur 9:2"),
-            Verse(reference: "Yesaya 12:3"),
-            Verse(reference: "Mazmur 100:2")
+            verifiedVerse(
+                reference: "Filipi 4:4",
+                text: "Bersukacitalah senantiasa dalam Tuhan! Sekali lagi kukatakan: Bersukacitalah!",
+                prompt: "Syukuri sukacita ini tanpa tergesa-gesa; biarkan hatimu mengarah kembali kepada Tuhan, sumber sukacita.",
+                themes: [.joy, .gratitude]
+            ),
+            verifiedVerse(
+                reference: "Mazmur 118:24",
+                text: "Inilah hari yang dijadikan TUHAN, marilah kita bersorak-sorak dan bersukacita karenanya!",
+                prompt: "Sebutkan satu kebaikan Tuhan yang membuat hari ini layak dirayakan.",
+                themes: [.joy, .gratitude]
+            ),
+            verifiedVerse(
+                reference: "1 Tesalonika 5:16-18",
+                text: "Bersukacitalah senantiasa. Tetaplah berdoa. Mengucap syukurlah dalam segala hal, sebab itulah yang dikehendaki Allah di dalam Kristus Yesus bagi kamu.",
+                prompt: "Tuliskan ucapan syukur yang sederhana, lalu bawalah sukacitamu dalam doa.",
+                themes: [.joy, .gratitude, .prayer]
+            )
         ],
         songs: [
-            Song(title: "Bapa Yang Kekal", artist: "Sari Simorangkir"),
-            Song(title: "Nama-Mu Besar", artist: "Symphony Worship"),
-            Song(title: "Bersyukurlah", artist: "True Worshippers"),
-            Song(title: "Tuhan Baik", artist: "GMS Worship"),
-            Song(title: "Bersorak Bagi Raja", artist: "JPCC Worship"),
-            Song(title: "Indah Pada Waktunya", artist: "Nikita"),
-            Song(title: "Luar Biasa", artist: "GMS Worship"),
-            Song(title: "Betapa Baik Engkau Tuhan", artist: "Symphony Worship"),
-            Song(title: "Mujizat Itu Nyata", artist: "Jonathan Prawira"),
-            Song(title: "Sungguh Ku Bangga Bapa", artist: "Symphony Worship"),
-            Song(title: "Yesus Kekuatan", artist: "True Worshippers"),
-            Song(title: "Satu Hal Yang Kurindu", artist: "Symphony Worship"),
-            Song(title: "Raja Mulia", artist: "JPCC Worship"),
-            Song(title: "Sekarang Bersyukur", artist: "Kidung Jemaat 287b"),
-            Song(title: "Aku Percaya", artist: "Sari Simorangkir"),
-            Song(title: "Bersyukur Kepada Tuhan", artist: "Kidung Jemaat 299"),
-            Song(title: "Berkat Bapa", artist: "GMS Worship"),
-            Song(title: "Betapa Hatiku", artist: "Symphony Worship"),
-            Song(title: "S'gala Puji Syukur", artist: "Symphony Worship"),
-            Song(title: "Hai Kristen, Nyanyilah", artist: "Kidung Jemaat 15")
+            verifiedSong(title: "Sekarang Bersyukur", artist: "Kidung Jemaat 287b", category: .hymn, themes: [.gratitude, .joy]),
+            verifiedSong(title: "Bersyukur Kepada Tuhan", artist: "Kidung Jemaat 299", category: .hymn, themes: [.gratitude]),
+            verifiedSong(title: "Bapa Yang Kekal", artist: "Sari Simorangkir", category: .devotional, themes: [.gratitude, .trust]),
+            verifiedSong(title: "Tuhan Baik", artist: "GMS Worship", category: .contemporaryWorship, themes: [.gratitude, .joy]),
+            verifiedSong(title: "Bersyukurlah", artist: "True Worshippers", category: .contemporaryWorship, themes: [.gratitude, .joy]),
+            verifiedSong(title: "Hai Kristen, Nyanyilah", artist: "Kidung Jemaat 15", category: .hymn, themes: [.joy, .gratitude])
         ],
-        presenceTemplate: "Tuhan, saat ini aku menyadari kehadiran-Mu di dekatku, merasakan kehangatan kasih-Mu yang menyelimuti diriku.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri hari ini...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa senang hari ini?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa senang?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Tuhan, saat ini aku menyadari kehadiran-Mu di dekatku dan menerima sukacita ini sebagai anugerah dari-Mu.",
+        sections: commonSections(for: "senang")
     ),
-
-    // ─────────────────────────────────────────────
-    // SEDIH  –  Penghiburan, harapan, pertolongan Tuhan
-    // ─────────────────────────────────────────────
+    
     "Sedih": EmotionContent(
+        id: "sedih",
         verses: [
-            Verse(reference: "Mazmur 34:19"),
-            Verse(reference: "Yesaya 66:13"),
-            Verse(reference: "Pengkhotbah 8:14"),
-            Verse(reference: "Matius 5:4"),
-            Verse(reference: "2 Korintus 1:3-4"),
-            Verse(reference: "Mazmur 42:11"),
-            Verse(reference: "Wahyu 21:4"),
-            Verse(reference: "Yesaya 43:2"),
-            Verse(reference: "Mazmur 147:3"),
-            Verse(reference: "1 Petrus 5:7"),
-            Verse(reference: "Mazmur 46:2"),
-            Verse(reference: "Mazmur 30:5"),
-            Verse(reference: "Roma 8:18"),
-            Verse(reference: "Mazmur 56:8"),
-            Verse(reference: "Matius 11:28"),
-            Verse(reference: "Mazmur 73:26"),
-            Verse(reference: "Yesaya 61:3"),
-            Verse(reference: "Ratapan 3:22-23"),
-            Verse(reference: "Ibrani 4:15-16"),
-            Verse(reference: "Roma 5:3-4")
+            verifiedVerse(
+                reference: "Matius 5:4",
+                text: "Berbahagialah orang yang berdukacita, karena mereka akan dihibur.",
+                prompt: "Datanglah kepada Tuhan dengan dukacitamu; tidak semua air mata perlu dijelaskan sebelum diterima.",
+                themes: [.comfort, .hope]
+            ),
+            verifiedVerse(
+                reference: "Matius 11:28",
+                text: "Marilah kepada-Ku, semua yang letih lesu dan berbeban berat, Aku akan memberi kelegaan kepadamu.",
+                prompt: "Sebutkan beban yang paling terasa hari ini, lalu bayangkan kamu menyerahkannya kepada Kristus.",
+                themes: [.comfort, .surrender]
+            ),
+            verifiedVerse(
+                reference: "1 Petrus 5:7",
+                text: "Serahkanlah segala kekuatiranmu kepada-Nya, sebab Ia yang memelihara kamu.",
+                prompt: "Tuliskan kekhawatiran yang ingin kamu letakkan di tangan Tuhan.",
+                themes: [.comfort, .trust, .surrender]
+            )
         ],
         songs: [
-            Song(title: "Pelangi Kasih", artist: "Herlin Pirena"),
-            Song(title: "Bapa Engkau Sungguh Baik", artist: "Nikita"),
-            Song(title: "Walau Ku Tak Dapat Melihat", artist: "Grezia Epiphania"),
-            Song(title: "Saat Ku Lemah", artist: "Symphony Worship"),
-            Song(title: "Datanglah Ke Takhta", artist: "Franky Sihombing"),
-            Song(title: "Kupercaya Janji-Mu", artist: "NDC Worship"),
-            Song(title: "Makin Dekat Tuhan", artist: "Kidung Jemaat 401"),
-            Song(title: "Kekuatan Serta Penghiburan", artist: "Kidung Jemaat 332"),
-            Song(title: "Dalam Yesus", artist: "Symphony Worship"),
-            Song(title: "Tuhan Pasti Sanggup", artist: "Mike Mohede"),
-            Song(title: "Tuhan Selalu Menolongku", artist: "Maria Shandi"),
-            Song(title: "Ku Berlindung", artist: "GMS Worship"),
-            Song(title: "Harapanku", artist: "Symphony Worship"),
-            Song(title: "Bapa Yang Menghibur", artist: "Symphony Worship"),
-            Song(title: "Biarkan Kasih-Mu", artist: "True Worshippers"),
-            Song(title: "Sampai Akhir Hidupku", artist: "JPCC Worship"),
-            Song(title: "Apapun Juga Menimpamu", artist: "Kidung Jemaat 438"),
-            Song(title: "Seperti Yang Kau Ingini", artist: "Nikita"),
-            Song(title: "Di Jalanku 'Ku Diiring", artist: "Kidung Jemaat 408"),
-            Song(title: "Tenang", artist: "JPCC Worship")
+            verifiedSong(title: "Kekuatan Serta Penghiburan", artist: "Kidung Jemaat 332", category: .hymn, themes: [.comfort, .hope]),
+            verifiedSong(title: "Makin Dekat Tuhan", artist: "Kidung Jemaat 401", category: .hymn, themes: [.comfort, .surrender]),
+            verifiedSong(title: "Pelangi Kasih", artist: "Herlin Pirena", category: .devotional, themes: [.hope, .comfort]),
+            verifiedSong(title: "Walau Ku Tak Dapat Melihat", artist: "Grezia Epiphania", category: .devotional, themes: [.trust, .hope]),
+            verifiedSong(title: "Tenang", artist: "JPCC Worship", category: .contemporaryWorship, themes: [.peace, .comfort]),
+            verifiedSong(title: "Tuhan Selalu Menolongku", artist: "Maria Shandi", category: .devotional, themes: [.comfort, .trust])
         ],
-        presenceTemplate: "Tuhan, saat ini aku mengambil waktu sejenak untuk hadir di hadapan-Mu dan menyadari penyertaan-Mu yang tenang di ruangan ini.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri meskipun hati sedang berat...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa sedih?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa sedih?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Tuhan, aku datang dengan hati yang berat dan mengambil waktu untuk menyadari bahwa Engkau dekat dalam kesedihan ini.",
+        sections: commonSections(for: "sedih", gratitudePlaceholder: "Tulis hal kecil yang masih bisa kamu syukuri meskipun hati sedang berat...")
     ),
-
-    // ─────────────────────────────────────────────
-    // MARAH  –  Menahan amarah, pengampunan, damai
-    // ─────────────────────────────────────────────
+    
     "Marah": EmotionContent(
+        id: "marah",
         verses: [
-            Verse(reference: "Efesus 4:26"),
-            Verse(reference: "Amsal 20:22"),
-            Verse(reference: "Yakobus 1:19-20"),
-            Verse(reference: "Amsal 15:1"),
-            Verse(reference: "Mazmur 37:8"),
-            Verse(reference: "Kolose 3:13"),
-            Verse(reference: "Matius 5:9"),
-            Verse(reference: "Roma 12:17,19"),
-            Verse(reference: "Amsal 16:32"),
-            Verse(reference: "Efesus 4:31-32"),
-            Verse(reference: "Amsal 19:11"),
-            Verse(reference: "Roma 12:21"),
-            Verse(reference: "Mazmur 4:5"),
-            Verse(reference: "Amsal 14:29"),
-            Verse(reference: "Kolose 3:8"),
-            Verse(reference: "Matius 6:14"),
-            Verse(reference: "Filipi 4:7"),
-            Verse(reference: "1 Petrus 3:9"),
-            Verse(reference: "Amsal 29:11")
+            verifiedVerse(
+                reference: "Efesus 4:26",
+                text: "Apabila kamu menjadi marah, janganlah kamu berbuat dosa: janganlah matahari terbenam, sebelum padam amarahmu",
+                prompt: "Akui marahmu dengan jujur, lalu minta Tuhan menjaga agar marah itu tidak berubah menjadi dosa.",
+                themes: [.patience, .wisdom]
+            ),
+            verifiedVerse(
+                reference: "Amsal 15:1",
+                text: "Jawaban yang lemah lembut meredakan kegeraman, tetapi perkataan yang pedas membangkitkan marah.",
+                prompt: "Pikirkan satu respons lembut yang bisa kamu pilih sebelum berbicara atau bertindak.",
+                themes: [.peace, .wisdom, .patience]
+            ),
+            verifiedVerse(
+                reference: "Yakobus 1:19-20",
+                text: "Hai saudara-saudara yang kukasihi, ingatlah hal ini: setiap orang hendaklah cepat untuk mendengar, tetapi lambat untuk berkata-kata, dan juga lambat untuk marah; sebab amarah manusia tidak mengerjakan kebenaran di hadapan Allah.",
+                prompt: "Perhatikan apa yang perlu kamu dengar lebih dulu sebelum menjawab.",
+                themes: [.patience, .wisdom, .discernment]
+            )
         ],
         songs: [
-            Song(title: "Ubah Hatiku", artist: "Franky Sihombing"),
-            Song(title: "Jadikan Hatiku Bait SuciMu", artist: "Symphony Worship"),
-            Song(title: "Bagimu Damai Sejahtera", artist: "Kidung Jemaat 250a"),
-            Song(title: "Ampuni Aku Tuhan", artist: "Maria Shandi"),
-            Song(title: "Roh-Mu Yang Hidup", artist: "JPCC Worship"),
-            Song(title: "Yesus Kendali Hidupku", artist: "Symphony Worship"),
-            Song(title: "Aku Bersandar Pada-Mu", artist: "Symphony Worship"),
-            Song(title: "Kuserahkan", artist: "GMS Worship"),
-            Song(title: "Penuhi Aku", artist: "True Worshippers"),
-            Song(title: "Hanya Dekat-Mu", artist: "Symphony Worship"),
-            Song(title: "Dihapuskan Dosaku", artist: "Kidung Jemaat 36"),
-            Song(title: "Ajar Aku Tuhan", artist: "Symphony Worship"),
-            Song(title: "Tenang", artist: "JPCC Worship"),
-            Song(title: "Serikat Persaudaraan", artist: "Kidung Jemaat 249"),
-            Song(title: "Mampukan Aku", artist: "GMS Worship"),
-            Song(title: "Seperti Yang Kau Mau", artist: "True Worshippers"),
-            Song(title: "Beri Aku Damai-Mu", artist: "Symphony Worship"),
-            Song(title: "Hatiku Percaya", artist: "Edward Chen"),
-            Song(title: "Suci, Suci, Suci", artist: "Kidung Jemaat 2"),
-            Song(title: "Roh Kudus, Tetap Teguh", artist: "Kidung Jemaat 237")
+            verifiedSong(title: "Bagimu Damai Sejahtera", artist: "Kidung Jemaat 250a", category: .hymn, themes: [.peace]),
+            verifiedSong(title: "Serikat Persaudaraan", artist: "Kidung Jemaat 249", category: .hymn, themes: [.peace, .forgiveness]),
+            verifiedSong(title: "Ubah Hatiku", artist: "Franky Sihombing", category: .devotional, themes: [.surrender, .forgiveness]),
+            verifiedSong(title: "Ampuni Aku Tuhan", artist: "Maria Shandi", category: .devotional, themes: [.forgiveness, .surrender]),
+            verifiedSong(title: "Roh-Mu Yang Hidup", artist: "JPCC Worship", category: .contemporaryWorship, themes: [.surrender, .peace]),
+            verifiedSong(title: "Seperti Yang Kau Mau", artist: "True Worshippers", category: .contemporaryWorship, themes: [.surrender, .wisdom])
         ],
-        presenceTemplate: "Tuhan, di tengah perasaanku yang bergejolak, aku datang ke hadirat-Mu, memohon ketenangan yang hanya bisa diberikan oleh Roh Kudus-Mu.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri meskipun sedang marah...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa marah?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa marah?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Tuhan, di tengah perasaanku yang bergejolak, aku berhenti sejenak dan memohon damai-Mu menuntun hatiku.",
+        sections: commonSections(for: "marah", gratitudePlaceholder: "Tulis hal yang masih bisa kamu syukuri di tengah kemarahan ini...")
     ),
-
-    // ─────────────────────────────────────────────
-    // JIJIK  –  Kekudusan, kemurnian, menjauhi dosa
-    // ─────────────────────────────────────────────
+    
     "Jijik": EmotionContent(
+        id: "jijik",
         verses: [
-            Verse(reference: "Roma 12:9"),
-            Verse(reference: "Roma 14:20"),
-            Verse(reference: "1 Yohanes 1:9"),
-            Verse(reference: "Mazmur 51:10"),
-            Verse(reference: "1 Korintus 6:19-20"),
-            Verse(reference: "Roma 12:2"),
-            Verse(reference: "2 Korintus 7:1"),
-            Verse(reference: "Mazmur 119:9"),
-            Verse(reference: "Amsal 4:23"),
-            Verse(reference: "Ibrani 12:14"),
-            Verse(reference: "Efesus 5:3"),
-            Verse(reference: "Filipi 4:8"),
-            Verse(reference: "1 Petrus 1:16"),
-            Verse(reference: "Yakobus 4:8"),
-            Verse(reference: "Roma 6:13"),
-            Verse(reference: "Yohanes 15:3"),
-            Verse(reference: "Galatia 5:16"),
-            Verse(reference: "Mazmur 24:3-4")
+            verifiedVerse(
+                reference: "Roma 12:9",
+                text: "Hendaklah kasih itu jangan pura-pura! Jauhilah yang jahat dan lakukanlah yang baik.",
+                prompt: "Bedakan hal yang perlu kamu jauhi dari orang yang tetap perlu kamu pandang dengan kasih.",
+                themes: [.discernment, .purity, .wisdom]
+            ),
+            verifiedVerse(
+                reference: "1 Yohanes 1:9",
+                text: "Jika kita mengaku dosa kita, maka Ia adalah setia dan adil, sehingga Ia akan mengampuni segala dosa kita dan menyucikan kita dari segala kejahatan.",
+                prompt: "Bawalah rasa tidak nyaman ini kepada Tuhan, termasuk bagian diri yang membutuhkan pemulihan.",
+                themes: [.purity, .forgiveness, .surrender]
+            ),
+            verifiedVerse(
+                reference: "Filipi 4:8",
+                text: "Jadi akhirnya, saudara-saudara, semua yang benar, semua yang mulia, semua yang adil, semua yang suci, semua yang manis, semua yang sedap didengar, semua yang disebut kebajikan dan patut dipuji, pikirkanlah semuanya itu.",
+                prompt: "Pilih satu hal yang benar dan murni untuk kamu renungkan hari ini.",
+                themes: [.purity, .wisdom, .discernment]
+            )
         ],
         songs: [
-            Song(title: "Sucikan Aku", artist: "GMS Worship"),
-            Song(title: "Suci, Suci, Suci", artist: "Kidung Jemaat 2"),
-            Song(title: "Perbaharui Aku", artist: "Symphony Worship"),
-            Song(title: "Ubah Hatiku", artist: "Franky Sihombing"),
-            Song(title: "Sucikan Hatiku", artist: "Symphony Worship"),
-            Song(title: "Jadikan Aku Bait Suci-Mu", artist: "Nikita"),
-            Song(title: "Penuh Dengan Roh-Mu", artist: "GMS Worship"),
-            Song(title: "Kuduslah Tuhan", artist: "True Worshippers"),
-            Song(title: "Dalam Kekudusan-Mu", artist: "Symphony Worship"),
-            Song(title: "Murni", artist: "Symphony Worship"),
-            Song(title: "Roh Kudus Kau Hadir Di Sini", artist: "Sari Simorangkir"),
-            Song(title: "Api Kemuliaan-Mu", artist: "Symphony Worship"),
-            Song(title: "Perbaharui Hatiku", artist: "GMS Worship"),
-            Song(title: "Jadikan Aku Seperti-Mu", artist: "Symphony Worship"),
-            Song(title: "Di Hadirat-Mu Ku Bersujud", artist: "Franky Sihombing"),
-            Song(title: "Karya Terbesar", artist: "Sari Simorangkir"),
-            Song(title: "Hati S'bagai Hamba", artist: "Sari Simorangkir"),
-            Song(title: "Suci Suci Suci", artist: "JPCC Worship"),
-            Song(title: "Bersih Di Hadapan-Mu", artist: "Symphony Worship"),
-            Song(title: "Batu Karang Yang Teguh", artist: "Kidung Jemaat 37a")
+            verifiedSong(title: "Suci, Suci, Suci", artist: "Kidung Jemaat 2", category: .hymn, themes: [.purity, .surrender]),
+            verifiedSong(title: "Batu Karang Yang Teguh", artist: "Kidung Jemaat 37a", category: .hymn, themes: [.trust, .purity]),
+            verifiedSong(title: "Sucikan Aku", artist: "GMS Worship", category: .contemporaryWorship, themes: [.purity, .surrender]),
+            verifiedSong(title: "Ubah Hatiku", artist: "Franky Sihombing", category: .devotional, themes: [.surrender, .purity]),
+            verifiedSong(title: "Perbaharui Aku", artist: "Symphony Worship", category: .contemporaryWorship, themes: [.purity, .surrender]),
+            verifiedSong(title: "Di Hadirat-Mu Ku Bersujud", artist: "Franky Sihombing", category: .devotional, themes: [.surrender, .prayer])
         ],
-        presenceTemplate: "Bapa, aku berdiam diri sejenak untuk menyadari kehadiran-Mu yang suci dan kudus di tempat ini, mengelilingiku dengan terang-Mu.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa jijik?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa jijik?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Bapa, aku datang kepada-Mu dengan rasa tidak nyaman ini dan memohon hati yang jernih untuk membedakan yang baik.",
+        sections: commonSections(for: "jijik", gratitudePlaceholder: "Tulis hal yang menolongmu tetap melihat kebaikan Tuhan...")
     ),
-
-    // ─────────────────────────────────────────────
-    // RAGU  –  Iman, kepercayaan, mengandalkan Tuhan
-    // ─────────────────────────────────────────────
+    
     "Ragu": EmotionContent(
+        id: "ragu",
         verses: [
-            Verse(reference: "Filipi 4:6"),
-            Verse(reference: "Amsal 3:5"),
-            Verse(reference: "Yesaya 7:9"),
-            Verse(reference: "Matius 17:20"),
-            Verse(reference: "Ibrani 11:1"),
-            Verse(reference: "Yohanes 20:29"),
-            Verse(reference: "Roma 10:17"),
-            Verse(reference: "Mazmur 27:14"),
-            Verse(reference: "Markus 9:24"),
-            Verse(reference: "Matius 21:22"),
-            Verse(reference: "Ibrani 6:19"),
-            Verse(reference: "Efesus 6:16"),
-            Verse(reference: "Mazmur 91:2"),
-            Verse(reference: "Yesaya 26:3"),
-            Verse(reference: "Roma 8:38-39"),
-            Verse(reference: "Ibrani 10:23"),
-            Verse(reference: "Mazmur 25:1-2"),
-            Verse(reference: "Yohanes 14:1"),
-            Verse(reference: "Amsal 3:6")
+            verifiedVerse(
+                reference: "Amsal 3:5-6",
+                text: "Percayalah kepada TUHAN dengan segenap hatimu, dan janganlah bersandar kepada pengertianmu sendiri. Akuilah Dia dalam segala lakumu, maka Ia akan meluruskan jalanmu.",
+                prompt: "Sebutkan satu hal yang belum jelas, lalu serahkan kebutuhanmu untuk mengerti semuanya kepada Tuhan.",
+                themes: [.trust, .wisdom, .surrender]
+            ),
+            verifiedVerse(
+                reference: "Ibrani 11:1",
+                text: "Iman adalah dasar dari segala sesuatu yang kita harapkan dan bukti dari segala sesuatu yang tidak kita lihat.",
+                prompt: "Tanyakan: apa yang masih bisa kupercaya, meskipun belum semuanya terlihat?",
+                themes: [.faith, .hope, .trust]
+            ),
+            verifiedVerse(
+                reference: "Mazmur 27:14",
+                text: "Nantikanlah TUHAN! Kuatkanlah dan teguhkanlah hatimu! Ya, nantikanlah TUHAN!",
+                prompt: "Biarkan keraguan ini menjadi latihan menanti, bukan alasan untuk menyerah.",
+                themes: [.trust, .hope, .courage]
+            )
         ],
         songs: [
-            Song(title: "Tetap Berharap", artist: "JPCC Worship"),
-            Song(title: "Ku Percaya", artist: "Sari Simorangkir"),
-            Song(title: "Waktu Tuhan", artist: "NDC Worship"),
-            Song(title: "Dengan Imanku", artist: "JPCC Worship"),
-            Song(title: "Aku Percaya", artist: "Symphony Worship"),
-            Song(title: "Yesus Kau Kebenaranku", artist: "GMS Worship"),
-            Song(title: "Kupercaya Janji-Mu", artist: "NDC Worship"),
-            Song(title: "Bapa Yang Setia", artist: "Symphony Worship"),
-            Song(title: "Kuangkat Tanganku", artist: "JPCC Worship"),
-            Song(title: "Tersembunyi Ujung Jalan", artist: "Kidung Jemaat 416"),
-            Song(title: "Andalkan Tuhan", artist: "JPCC Worship"),
-            Song(title: "Saat Aku Percaya", artist: "GMS Worship"),
-            Song(title: "Iman Percaya", artist: "Symphony Worship"),
-            Song(title: "Tak Pernah Gagal", artist: "GMS Worship"),
-            Song(title: "Ku Bisa Percaya", artist: "Symphony Worship"),
-            Song(title: "Setia-Mu", artist: "JPCC Worship"),
-            Song(title: "Tuhan Sanggup", artist: "JPCC Worship"),
-            Song(title: "Terlalu Besar", artist: "True Worshippers"),
-            Song(title: "Selalu Ada Untukku", artist: "GMS Worship"),
-            Song(title: "Tuhan, Pimpin AnakMu", artist: "Kidung Jemaat 413")
+            verifiedSong(title: "Tuhan, Pimpin Anak-Mu", artist: "Kidung Jemaat 413", category: .hymn, themes: [.trust, .guidance]),
+            verifiedSong(title: "Tersembunyi Ujung Jalan", artist: "Kidung Jemaat 416", category: .hymn, themes: [.trust, .hope]),
+            verifiedSong(title: "Ku Percaya", artist: "Sari Simorangkir", category: .devotional, themes: [.trust, .faith]),
+            verifiedSong(title: "Kupercaya Janji-Mu", artist: "NDC Worship", category: .contemporaryWorship, themes: [.trust, .hope]),
+            verifiedSong(title: "Tetap Berharap", artist: "JPCC Worship", category: .contemporaryWorship, themes: [.hope, .trust]),
+            verifiedSong(title: "Waktu Tuhan", artist: "NDC Worship", category: .contemporaryWorship, themes: [.trust, .surrender])
         ],
-        presenceTemplate: "Tuhan, di tengah kebimbanganku, aku menenangkan diri untuk menyadari bahwa Engkau ada di sini, memegang kendali penuh atas hidupku.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa ragu?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa ragu?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Tuhan, di tengah kebimbanganku, aku menenangkan diri dan mengakui bahwa Engkau tetap memegang hidupku.",
+        sections: commonSections(for: "ragu", gratitudePlaceholder: "Tulis hal yang tetap bisa kamu syukuri meskipun belum yakin...")
     ),
-
-    // ─────────────────────────────────────────────
-    // TERKEJUT  –  Kedaulatan Tuhan, rencana-Nya, ketenangan
-    // ─────────────────────────────────────────────
+    
     "Terkejut": EmotionContent(
+        id: "terkejut",
         verses: [
-            Verse(reference: "Yeremia 29:11"),
-            Verse(reference: "Habakuk 1:12"),
-            Verse(reference: "Yesaya 55:8-9"),
-            Verse(reference: "Roma 11:33"),
-            Verse(reference: "Amsal 19:21"),
-            Verse(reference: "Mazmur 46:2-3"),
-            Verse(reference: "Yesaya 46:10"),
-            Verse(reference: "Mazmur 139:14"),
-            Verse(reference: "Pengkhotbah 3:11"),
-            Verse(reference: "Amsal 3:5-6"),
-            Verse(reference: "Ibrani 13:8"),
-            Verse(reference: "Filipi 1:6"),
-            Verse(reference: "Mazmur 33:11"),
-            Verse(reference: "Efesus 3:20"),
-            Verse(reference: "Wahyu 1:8"),
-            Verse(reference: "Mazmur 31:15"),
-            Verse(reference: "Amsal 16:9"),
-            Verse(reference: "Mazmur 121:2")
+            verifiedVerse(
+                reference: "Amsal 19:21",
+                text: "Banyaklah rancangan di hati manusia, tetapi keputusan TUHANlah yang terlaksana.",
+                prompt: "Sadari bagian hidup yang berubah mendadak, lalu serahkan kembali rencana itu kepada Tuhan.",
+                themes: [.surrender, .trust, .wisdom]
+            ),
+            verifiedVerse(
+                reference: "Ibrani 13:8",
+                text: "Yesus Kristus tetap sama, baik kemarin maupun hari ini dan sampai selama-lamanya.",
+                prompt: "Saat keadaan berubah, ingat satu hal tentang Kristus yang tetap sama.",
+                themes: [.trust, .peace]
+            ),
+            verifiedVerse(
+                reference: "Roma 11:33",
+                text: "O, alangkah dalamnya kekayaan, hikmat dan pengetahuan Allah! Sungguh tak terselidiki keputusan-keputusan-Nya dan sungguh tak terselami jalan-jalan-Nya!",
+                prompt: "Izinkan dirimu tidak langsung memahami semuanya; bawalah rasa heran itu ke hadapan hikmat Tuhan.",
+                themes: [.wisdom, .trust, .discernment]
+            )
         ],
         songs: [
-            Song(title: "Ajaib Kau Tuhan", artist: "Symphony Worship"),
-            Song(title: "Engkau Luar Biasa", artist: "GMS Worship"),
-            Song(title: "Karya Ajaib-Mu", artist: "JPCC Worship"),
-            Song(title: "Tuhan Semesta Alam", artist: "Symphony Worship"),
-            Song(title: "Besar Allahku (How Great Is Our God)", artist: "JPCC Worship"),
-            Song(title: "Rencana-Mu Indah", artist: "JPCC Worship"),
-            Song(title: "Percaya Rencana-Mu", artist: "Symphony Worship"),
-            Song(title: "Tak Terselami", artist: "True Worshippers"),
-            Song(title: "Bagaimana Tidak", artist: "Symphony Worship"),
-            Song(title: "Tidak Berubah", artist: "JPCC Worship"),
-            Song(title: "Tuhan Tetap Tuhan", artist: "Symphony Worship"),
-            Song(title: "Dalam Tangan-Mu", artist: "JPCC Worship"),
-            Song(title: "Kau Yang Pegang Kendali", artist: "Symphony Worship"),
-            Song(title: "Allah Peduli", artist: "Maria Shandi"),
-            Song(title: "Indah Rencana-Mu", artist: "GMS Worship"),
-            Song(title: "Tak Ada Yang Mustahil", artist: "Symphony Worship"),
-            Song(title: "Maha Kuasa", artist: "GMS Worship"),
-            Song(title: "Ia Pegang Kendali", artist: "Symphony Worship"),
-            Song(title: "Kami Puji Dengan Riang", artist: "Kidung Jemaat 3"),
-            Song(title: "Bila Kulihat Bintang Gemerlapan", artist: "Kidung Jemaat 64")
+            verifiedSong(title: "Bila Topan K'ras Melanda Hidupmu", artist: "Kidung Jemaat 439", category: .hymn, themes: [.trust, .hope]),
+            verifiedSong(title: "Di Jalanku 'Ku Diiring", artist: "Kidung Jemaat 408", category: .hymn, themes: [.trust, .comfort]),
+            verifiedSong(title: "Indah Pada Waktunya", artist: "Nikita", category: .devotional, themes: [.trust, .hope]),
+            verifiedSong(title: "Waktu Tuhan", artist: "NDC Worship", category: .contemporaryWorship, themes: [.trust, .surrender]),
+            verifiedSong(title: "Tak Terbatas", artist: "NDC Worship", category: .contemporaryWorship, themes: [.trust, .wisdom]),
+            verifiedSong(title: "Sampai Akhir Hidupku", artist: "JPCC Worship", category: .contemporaryWorship, themes: [.trust, .surrender])
         ],
-        presenceTemplate: "Bapa, aku menghentikan aktivitasku sejenak untuk diam di hadirat-Mu, menyadari bahwa bagi-Mu tidak ada sesuatu pun yang mengejutkan atau di luar kendali-Mu.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa terkejut?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa terkejut?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Tuhan, saat sesuatu terasa tiba-tiba, aku berhenti sejenak dan mengingat bahwa Engkau tidak berubah.",
+        sections: commonSections(for: "terkejut", gratitudePlaceholder: "Tulis hal yang masih bisa kamu pegang saat keadaan terasa mengejutkan...")
     ),
-
-    // ─────────────────────────────────────────────
-    // TAKUT  –  Perlindungan Tuhan, keberanian, jangan takut
-    // ─────────────────────────────────────────────
+    
     "Takut": EmotionContent(
+        id: "takut",
         verses: [
-            Verse(reference: "Yesaya 41:10"),
-            Verse(reference: "Mazmur 27:1"),
-            Verse(reference: "1 Yohanes 4:18"),
-            Verse(reference: "Yosua 1:9"),
-            Verse(reference: "Roma 8:31"),
-            Verse(reference: "Mazmur 56:4"),
-            Verse(reference: "Mazmur 91:4"),
-            Verse(reference: "Yohanes 14:27"),
-            Verse(reference: "2 Timotius 1:7"),
-            Verse(reference: "Mazmur 46:1"),
-            Verse(reference: "Yesaya 43:1"),
-            Verse(reference: "Mazmur 23:4"),
-            Verse(reference: "Ibrani 13:6"),
-            Verse(reference: "Mazmur 34:5"),
-            Verse(reference: "Matius 10:31"),
-            Verse(reference: "Ulangan 31:8"),
-            Verse(reference: "Mazmur 118:6"),
-            Verse(reference: "Roma 8:15"),
-            Verse(reference: "Yohanes 10:28")
+            verifiedVerse(
+                reference: "Mazmur 27:1",
+                text: "TUHAN adalah terangku dan keselamatanku, kepada siapakah aku harus takut? TUHAN adalah benteng hidupku, terhadap siapakah aku harus gemetar?",
+                prompt: "Sebutkan ketakutanmu, lalu letakkan di hadapan Tuhan yang menjadi terang dan benteng hidupmu.",
+                themes: [.courage, .trust, .peace]
+            ),
+            verifiedVerse(
+                reference: "Yohanes 14:27",
+                text: "Damai sejahtera Kutinggalkan bagimu. Damai sejahtera-Ku Kuberikan kepadamu, dan apa yang Kuberikan tidak seperti yang diberikan oleh dunia kepadamu. Janganlah gelisah dan gentar hatimu.",
+                prompt: "Tarik napas perlahan dan terima damai Kristus sebagai pemberian, bukan sesuatu yang harus kamu hasilkan sendiri.",
+                themes: [.peace, .courage, .trust]
+            ),
+            verifiedVerse(
+                reference: "2 Timotius 1:7",
+                text: "Sebab Allah memberikan kepada kita bukan roh ketakutan, melainkan roh yang membangkitkan kekuatan, kasih dan ketertiban.",
+                prompt: "Tanyakan langkah kecil apa yang lahir dari kekuatan, kasih, dan ketertiban, bukan dari takut.",
+                themes: [.courage, .wisdom, .peace]
+            )
         ],
         songs: [
-            Song(title: "Jangan Lelah", artist: "Franky Sihombing"),
-            Song(title: "Kuasa Nama Yesus", artist: "JPCC Worship"),
-            Song(title: "Tuhan, Pimpin AnakMu", artist: "Kidung Jemaat 413"),
-            Song(title: "Lebih Dari Pemenang", artist: "JPCC Worship"),
-            Song(title: "Aku Tidak Akan Takut", artist: "Symphony Worship"),
-            Song(title: "Di Dalam-Mu", artist: "Symphony Worship"),
-            Song(title: "Kuat Di Dalam Tuhan", artist: "GMS Worship"),
-            Song(title: "Bersama Yesus", artist: "JPCC Worship"),
-            Song(title: "Sempurna Kasih-Mu", artist: "JPCC Worship"),
-            Song(title: "Perlindunganku", artist: "Symphony Worship"),
-            Song(title: "Kemenangan Terjadi Di Sini", artist: "NDC Worship"),
-            Song(title: "Berlindung", artist: "Symphony Worship"),
-            Song(title: "Yesus Pelindungku", artist: "JPCC Worship"),
-            Song(title: "Tangan Bapa", artist: "Symphony Worship"),
-            Song(title: "Atas Nama Yesus", artist: "GMS Worship"),
-            Song(title: "Kuasa Nama-Mu", artist: "JPCC Worship"),
-            Song(title: "Tempatku Berlindung", artist: "Symphony Worship"),
-            Song(title: "Ada Kuasa Dalam Nama Yesus", artist: "Symphony Worship"),
-            Song(title: "Tenanglah Kini Hatiku", artist: "Kidung Jemaat 410"),
-            Song(title: "Mampirlah, Dengarkan Doaku", artist: "Kidung Jemaat 26")
+            verifiedSong(title: "Allah Jadi Benteng Kukuh", artist: "Kidung Jemaat 250", category: .hymn, themes: [.courage, .trust]),
+            verifiedSong(title: "Tuhan, Pimpin Anak-Mu", artist: "Kidung Jemaat 413", category: .hymn, themes: [.trust, .courage]),
+            verifiedSong(title: "Jangan Lelah", artist: "Franky Sihombing", category: .devotional, themes: [.courage, .hope]),
+            verifiedSong(title: "Kuasa Nama Yesus", artist: "JPCC Worship", category: .contemporaryWorship, themes: [.courage, .trust]),
+            verifiedSong(title: "Di Dalam-Mu", artist: "Symphony Worship", category: .contemporaryWorship, themes: [.trust, .peace]),
+            verifiedSong(title: "Lebih Dari Pemenang", artist: "JPCC Worship", category: .contemporaryWorship, themes: [.courage, .hope])
         ],
-        presenceTemplate: "Tuhan, dalam rasa gentar yang aku rasakan, aku datang berlindung di bawah naungan sayap-Mu, menyadari kehadiran-Mu yang selalu memberikan rasa aman.",
-        sections: [
-            ReflectionSection(title: "Ucapan Syukur", placeholder: "Tulis hal yang disyukuri meskipun sedang takut...", isEditable: true),
-            ReflectionSection(title: "Refleksi Diri", placeholder: "Apa yang membuatmu merasa takut?", isEditable: true),
-            ReflectionSection(title: "Pengakuan Diri", placeholder: "Apa yang kamu alami/lakukan sehingga merasa takut?", isEditable: true),
-            ReflectionSection(title: "Refleksi Ayat", placeholder: "Apa yang diajarkan ayat ini padamu?", isEditable: true),
-            ReflectionSection(title: "Resolusi", placeholder: "Langkah konkret apa yang akan kamu lakukan untuk menjadi lebih baik?", isEditable: true)
-        ]
+        presenceTemplate: "Tuhan, aku datang dengan rasa takut ini dan mengingat bahwa damai-Mu lebih dekat daripada ancamanku.",
+        sections: commonSections(for: "takut", gratitudePlaceholder: "Tulis hal yang menolongmu melihat penyertaan Tuhan hari ini...")
     )
 ]

@@ -64,7 +64,8 @@
 - Keep the existing iPad reflection layout available, but avoid expanding iPad-specific work until the iPhone flow feels solid.
 - V1 is iPhone-only for the main `AnakDomba` target.
 - Reflection notes are private user content; v1 has no sharing/export/public account surface.
-- Bible content should stay reference-only unless licensing is verified. Use original devotional prompts in the UI.
+- Bible content uses a small TB © LAI 1974 verse dataset with attribution and original devotional prompts.
+- Songs stay metadata-only: title and artist, with no lyrics, audio, album art, Spotify, streaming links, or external playback.
 
 ### Select Emotion Screen
 - Keep `Bagaimana wajahmu saat ini?` as the navigation title only
@@ -92,6 +93,7 @@
 - Reflection step area uses a progress bar instead of a simple divider
 - Reflection text editor is fixed-height and scrolls internally
 - Reflection card height was reduced from the earlier larger version
+- Verse cards show reference, full TB verse text, original prompt, and compact LAI attribution.
 
 ### History Screen
 - History cards use emotion-based color tint by saved emotion label
@@ -208,3 +210,4 @@
 - Re-verify history persistence after bigger SwiftData/model changes
 - Test CloudKit sync on two signed-in devices/simulators before App Store submission
 - Archive the main `AnakDomba` target after Apple Developer portal capabilities/profiles are confirmed
+- Re-check every shipped TB verse text and song metadata before App Store submission
