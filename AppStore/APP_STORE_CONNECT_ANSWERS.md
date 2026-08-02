@@ -74,8 +74,26 @@ Song content:
 - Countries or Regions: **All available territories**
 - Release option: **Manually release this version**
 
+## Suggested Age Rating Answers
+
+Based on the current app content:
+
+- In-app controls: **None**
+- User-generated content: **No** — reflections remain private and are not published to other users
+- Messaging or chat: **No**
+- Social media capabilities: **No**
+- Web access: **No**
+- Advertising: **No**
+- Profanity, crude humor, horror/fear, mature themes, violence, sexual content, nudity, substance references, gambling, contests, and loot boxes: **None**
+- Medical or treatment information: **None** — the app provides devotional reflection, not diagnosis or treatment
+- Made for Kids: **No**
+- Age-category override: **Not Applicable**
+- Age suitability URL: leave blank unless a dedicated page is created
+
+Expected calculated global rating: **4+**. Accept Apple's calculated regional ratings rather than overriding them unless the account holder has a separate legal or audience requirement.
+
 ## Remaining Answers Requiring the Owner's Legal/Business Confirmation
 
 - Digital Services Act trader status for EU distribution.
 - Tax and banking agreements, even though the app is free, if App Store Connect marks any agreement as pending.
-- The final age-rating questionnaire responses, because they are declarations made by the account holder.
+- Confirmation that the suggested age-rating answers accurately describe the intended audience and content.

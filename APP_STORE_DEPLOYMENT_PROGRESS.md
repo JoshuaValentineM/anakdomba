@@ -72,6 +72,8 @@ This file preserves release decisions, audit findings, completed work, verificat
 - [x] Create and inspect the signed `1.0 (3)` device archive at `/tmp/AnakDomba-1.0.3.xcarchive`.
 - [x] Export an App Store distribution IPA at `/tmp/AnakDomba-1.0.3-export/AnakDomba.ipa` using Xcode cloud-managed signing.
 - [x] Upload `Anak Domba 1.0 (3)` to App Store Connect successfully on 2026-08-02; Apple processing began immediately afterward.
+- [x] Commit the exact build `1.0 (3)` release source as `a37a808` and push it to `update/new-ui` and `main`.
+- [x] Publish the updated privacy and support pages successfully from commit `a37a808` on `main/docs`.
 
 ## Public Web URLs
 
@@ -128,6 +130,8 @@ This file preserves release decisions, audit findings, completed work, verificat
 ## External Information Needed
 
 - Confirmation that the metadata description and keywords draft are acceptable.
+- An authenticated App Store Connect session is still required to inspect processing, attach build `1.0 (3)` to testing groups, and edit or submit the store record.
+- A CloudKit management token or authenticated CloudKit Console session is required to independently verify that the current SwiftData schema is deployed to Production.
 
 ## App Store Connect / Apple Portal Steps
 
