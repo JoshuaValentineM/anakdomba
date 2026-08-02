@@ -24,7 +24,8 @@ This file preserves release decisions, audit findings, completed work, verificat
 - Support email: `joshuamanik14@gmail.com`.
 - Latest approved external TestFlight beta: version `1.0`, build `2`, uploaded July 4, 2026.
 - Build 2 is validated and carries the Production CloudKit container entitlement, but its minimum iOS version is 26.4.
-- The next release candidate is version `1.0`, build `3`, targeting iOS 17.0 or later.
+- Build `3` was uploaded successfully, but build `4` is now the release candidate after production Settings polish.
+- Build `4` targets iOS 17.0 or later.
 - External TestFlight currently has one installed tester and no reported sessions, crashes, or feedback in the supplied metrics view.
 
 ## Baseline Audit Results
@@ -74,6 +75,14 @@ This file preserves release decisions, audit findings, completed work, verificat
 - [x] Upload `Anak Domba 1.0 (3)` to App Store Connect successfully on 2026-08-02; Apple processing began immediately afterward.
 - [x] Commit the exact build `1.0 (3)` release source as `a37a808` and push it to `update/new-ui` and `main`.
 - [x] Publish the updated privacy and support pages successfully from commit `a37a808` on `main/docs`.
+- [x] Remove the raw CloudKit container identifier and internal `v1/backend` wording from the production Settings screen.
+- [x] Bump the next release candidate to version `1.0`, build `4`.
+- [x] Document a safe one-iPhone Production CloudKit restore/deletion test in `AppStore/ICLOUD_ONE_DEVICE_TEST.md`.
+- [x] Run all 7 automated tests for build `1.0 (4)` successfully on an iPhone 17 simulator with iOS 26.5.
+- [x] Compile the build `1.0 (4)` Release configuration successfully against the iOS 26.5 SDK.
+- [x] Declare `ITSAppUsesNonExemptEncryption = false` so App Store Connect can classify export compliance consistently.
+- [x] Create and inspect the signed `1.0 (4)` device archive at `/tmp/AnakDomba-1.0.4.xcarchive`; confirmed bundle ID, iOS 17.0 minimum, build number, and encryption declaration.
+- [x] Upload `Anak Domba 1.0 (4)` to App Store Connect successfully on 2026-08-02; Apple processing began immediately afterward.
 
 ## Public Web URLs
 
@@ -119,7 +128,8 @@ This file preserves release decisions, audit findings, completed work, verificat
 - [x] Draft the primary App Store metadata and review notes.
 - [ ] Prepare screenshots and complete age rating, content rights, export compliance, and final metadata review.
 - [x] Upload build `1.0 (3)` to App Store Connect for TestFlight processing.
-- [ ] Attach build `1.0 (3)` to the internal/external tester groups and complete release-candidate testing.
+- [x] Upload build `1.0 (4)` to App Store Connect for TestFlight processing.
+- [ ] Attach build `1.0 (4)` to the internal/external tester groups and complete release-candidate testing.
 
 ## Remaining Known Code Risks
 
@@ -130,7 +140,7 @@ This file preserves release decisions, audit findings, completed work, verificat
 ## External Information Needed
 
 - Confirmation that the metadata description and keywords draft are acceptable.
-- An authenticated App Store Connect session is still required to inspect processing, attach build `1.0 (3)` to testing groups, and edit or submit the store record.
+- An authenticated App Store Connect session is still required to inspect build `1.0 (4)`, attach it to testing groups, and edit or submit the store record.
 - A CloudKit management token or authenticated CloudKit Console session is required to independently verify that the current SwiftData schema is deployed to Production.
 
 ## App Store Connect / Apple Portal Steps

@@ -2,7 +2,7 @@
 
 Last updated: 2026-08-02
 
-Use this sheet when completing the App Store Connect forms for version `1.0`, build `3`. Re-check every answer if the app's features or SDKs change.
+Use this sheet when completing the App Store Connect forms for version `1.0`, build `4`. Re-check every answer if the app's features or SDKs change.
 
 ## App Privacy
 

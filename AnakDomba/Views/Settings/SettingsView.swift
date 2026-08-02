@@ -62,7 +62,6 @@ struct SettingsView: View {
             
             Section {
                 SettingsStatusRow(title: "Status iCloud", value: iCloudStatus)
-                SettingsStatusRow(title: "Container", value: "iCloud.com.joshuamanik.anakdomba")
             } header: {
                 Text("Sinkronisasi")
             } footer: {
@@ -112,7 +111,7 @@ struct SettingsView: View {
                     Label("Dukungan", systemImage: "questionmark.circle")
                 }
 
-                Text("Tidak ada profil publik, akun aplikasi, iklan, analitik pihak ketiga, atau server backend pada v1.")
+                Text("Refleksimu tetap privat dan tidak digunakan untuk iklan atau pelacakan.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {

@@ -8,7 +8,8 @@ Last updated: 2026-08-02
 - Bundle identifier: `com.joshuamanik.anakdomba`
 - SKU recommendation: `ANAKDOMBA-IOS-001`
 - Version: `1.0`
-- Build: `3` uploaded to App Store Connect on August 2, 2026
+- Build `3`: uploaded to App Store Connect on August 2, 2026
+- Build `4`: release candidate with production Settings polish, uploaded August 2, 2026
 - Primary language: Indonesian
 - Subtitle: `Refleksi Perasaan Umat Kristen`
 - Primary category: Lifestyle
@@ -81,4 +82,4 @@ The app lists worship-song titles and artists as reflection recommendations. It 
 - Confirm Digital Services Act trader status for EU distribution.
 - Add required iPhone screenshots.
 - Confirm the CloudKit production schema is deployed.
-- Select build `1.0 (3)` after processing and TestFlight QA, then submit it for review.
+- Upload and select build `1.0 (4)` after TestFlight QA, then submit it for review.
