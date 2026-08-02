@@ -10,25 +10,19 @@ import SwiftData
 
 @main
 struct AnakDombaApp: App {
-    private let modelContainer: ModelContainer = {
-        let schema = Schema([UserReflection.self])
-        let configuration = ModelConfiguration(
-            "AnakDomba",
-            schema: schema,
-            cloudKitDatabase: .private("iCloud.com.joshuamanik.anakdomba")
-        )
-        
-        do {
-            return try ModelContainer(for: schema, configurations: [configuration])
-        } catch {
-            fatalError("Failed to create SwiftData container: \(error)")
-        }
-    }()
+    @State private var persistenceController = PersistenceController()
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if let modelContainer = persistenceController.modelContainer {
+                ContentView()
+                    .modelContainer(modelContainer)
+            } else {
+                PersistenceUnavailableView(
+                    isRetrying: persistenceController.isLoading,
+                    retry: persistenceController.load
+                )
+            }
         }
-        .modelContainer(modelContainer)
     }
 }

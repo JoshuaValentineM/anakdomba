@@ -10,7 +10,7 @@ import SwiftData
 
 enum HomeRoute: Hashable {
     case selectEmotion
-    case reflection(Emotion)
+    case reflection(Emotion, initialReviewText: String?)
     case settings
 }
 
@@ -40,12 +40,13 @@ struct ContentView: View {
                     .navigationDestination(for: HomeRoute.self) { route in
                         switch route {
                         case .selectEmotion:
-                            SelectEmotionView { emotion in
-                                homePath.append(HomeRoute.reflection(emotion))
+                            SelectEmotionView { emotion, initialReviewText in
+                                homePath.append(HomeRoute.reflection(emotion, initialReviewText: initialReviewText))
                             }
-                        case .reflection(let emotion):
+                        case .reflection(let emotion, let initialReviewText):
                             ReflectionView(
                                 selectedEmotion: emotion,
+                                initialReviewText: initialReviewText,
                                 onCloseToHome: {
                                     homePath = NavigationPath()
                                 }
@@ -74,7 +75,10 @@ struct HomeView: View {
     @State private var dailyFocus: DailyDevotionalFocus
     
     init() {
-        _dailyFocus = State(initialValue: dailyDevotionalFocuses.randomElement()!)
+        _dailyFocus = State(
+            initialValue: dailyDevotionalFocuses.randomElement()
+                ?? DailyDevotionalFocus(reference: "Mazmur 62:8", prompt: "Curahkan isi hatimu kepada Tuhan.")
+        )
     }
     
     var body: some View {
@@ -165,7 +169,7 @@ struct PlusButton: View {
             Circle()
                 .fill(AppTheme.glassFallbackBackground(for: colorScheme))
                 .frame(width: 160, height: 160)
-                .glassEffect()
+                .adaptiveGlassEffect(in: Circle())
                 .overlay(
                     Circle()
                         .stroke(AppTheme.cardStroke(for: colorScheme), lineWidth: 1)

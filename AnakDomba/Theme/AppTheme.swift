@@ -80,6 +80,68 @@ struct AppTheme {
         isSelected ? accentColor.opacity(scheme == .dark ? 0.28 : 0.14) : .clear
     }
     
+    static func emotionRibbonColors(for scheme: ColorScheme) -> [Color] {
+        [
+            Color.yellow.opacity(scheme == .dark ? 0.72 : 0.82),
+            Color.orange.opacity(scheme == .dark ? 0.76 : 0.86),
+            Color.red.opacity(scheme == .dark ? 0.66 : 0.76),
+            Color.purple.opacity(scheme == .dark ? 0.68 : 0.78),
+            Color.blue.opacity(scheme == .dark ? 0.70 : 0.80),
+            Color.teal.opacity(scheme == .dark ? 0.72 : 0.84),
+            Color.green.opacity(scheme == .dark ? 0.68 : 0.78)
+        ]
+    }
+    
+    static func homeEmotionMix(for scheme: ColorScheme) -> [Color] {
+        switch scheme {
+        case .dark:
+            return [
+                Color.orange.opacity(0.28),
+                Color.purple.opacity(0.20),
+                Color.blue.opacity(0.24),
+                Color.teal.opacity(0.22),
+                Color.green.opacity(0.16)
+            ]
+        case .light:
+            return [
+                Color.yellow.opacity(0.30),
+                Color.orange.opacity(0.20),
+                Color.blue.opacity(0.15),
+                Color.teal.opacity(0.18),
+                Color.green.opacity(0.12)
+            ]
+        @unknown default:
+            return [
+                Color.yellow.opacity(0.24),
+                Color.orange.opacity(0.20),
+                Color.blue.opacity(0.16),
+                Color.teal.opacity(0.16)
+            ]
+        }
+    }
+    
+    static func emotionWash(accentColor: Color, scheme: ColorScheme) -> [Color] {
+        switch scheme {
+        case .dark:
+            return [
+                accentColor.opacity(0.34),
+                Color.indigo.opacity(0.20),
+                Color.teal.opacity(0.14)
+            ]
+        case .light:
+            return [
+                accentColor.opacity(0.24),
+                Color.mint.opacity(0.16),
+                Color.blue.opacity(0.10)
+            ]
+        @unknown default:
+            return [
+                accentColor.opacity(0.24),
+                Color.blue.opacity(0.12)
+            ]
+        }
+    }
+    
     static func emotionAccentTint(accentColor: Color, scheme: ColorScheme) -> Color {
         accentColor.opacity(scheme == .dark ? 0.12 : 0.09)
     }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SelectEmotionView: View {
-    let onNavigateToReflection: (Emotion) -> Void
+    let onNavigateToReflection: (Emotion, String?) -> Void
     
     // MARK: - State
     @Environment(\.colorScheme) private var colorScheme
@@ -17,6 +17,7 @@ struct SelectEmotionView: View {
     @State private var isLoading = false
     @State private var flippedEmotionID: UUID?
     @State private var suppressedTapEmotionID: UUID?
+    @State private var hapticTrigger = 0
     
     // MARK: - Confused Flow State
     @State private var showingConfusedSheet = false
@@ -28,26 +29,11 @@ struct SelectEmotionView: View {
     private let emotionKeywords = EmotionKeywords.keywords
     
     private func getSuggestedEmotions(from text: String) -> [Emotion] {
-        let lowercasedText = text.lowercased()
-        var matchedEmotions: [(Emotion, Int)] = []
-        
-        for emotion in emotions where emotion.label != "Tidak yakin" {
-            let keywords = emotionKeywords[emotion.label] ?? []
-            var matchCount = 0
-            
-            for keyword in keywords {
-                if lowercasedText.contains(keyword.lowercased()) {
-                    matchCount += 1
-                }
-            }
-            
-            if matchCount > 0 {
-                matchedEmotions.append((emotion, matchCount))
-            }
-        }
-        
-        matchedEmotions.sort { $0.1 > $1.1 }
-        return Array(matchedEmotions.prefix(3).map { $0.0 })
+        EmotionMatcher.suggestions(
+            for: text,
+            emotions: emotions.filter { $0.label != "Tidak yakin" },
+            keywords: emotionKeywords
+        )
     }
     
     // MARK: - Grid Layout
@@ -128,11 +114,59 @@ struct SelectEmotionView: View {
         }
         
         suppressedTapEmotionID = emotion.id
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) {
+
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
             if suppressedTapEmotionID == emotion.id {
                 suppressedTapEmotionID = nil
             }
+        }
+    }
+
+    private func triggerHaptic() {
+        hapticTrigger += 1
+    }
+
+    private func selectEmotion(_ emotion: Emotion) {
+        guard suppressedTapEmotionID != emotion.id, !isEmotionFlipped(emotion) else { return }
+
+        flippedEmotionID = nil
+        if emotion.label == "Tidak yakin" {
+            triggerHaptic()
+            showingConfusedSheet = true
+        } else {
+            selectedEmotion = emotion.id
+        }
+    }
+
+    private func startReflection() {
+        guard let emotion = getSelectedEmotion(), !isLoading else { return }
+
+        triggerHaptic()
+        isLoading = true
+
+        Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            guard !Task.isCancelled else { return }
+            onNavigateToReflection(emotion, beforeYouBeginText)
+            isLoading = false
+        }
+    }
+
+    private func selectSuggestedEmotion(_ emotion: Emotion) {
+        selectedEmotion = emotion.id
+        triggerHaptic()
+        isLoading = true
+
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            onNavigateToReflection(emotion, beforeYouBeginText)
+            isLoading = false
+            showingConfusedSheet = false
+            confusedStep = 0
+            confusedInput = ""
         }
     }
     
@@ -188,21 +222,12 @@ struct SelectEmotionView: View {
         .safeAreaInset(edge: .bottom) {
                     PrimaryButton(
                         title: "Mulai",
-                        isEnabled: selectedEmotion != nil,
+                        isEnabled: selectedEmotion != nil && !isLoading,
                         color: selectedButtonColor,
                         width: 300
                     ) {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                        
-                        isLoading = true
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                    if let emotion = getSelectedEmotion() {
-                        onNavigateToReflection(emotion)
+                        startReflection()
                     }
-                    isLoading = false // reset so when coming back it's normal
-                }
-            }
             .padding(.bottom, 16)
             .background(Color.clear)
         }
@@ -210,6 +235,7 @@ struct SelectEmotionView: View {
             confusedFlowSheet
                 .presentationDetents([.medium, .large])
         }
+        .sensoryFeedback(.impact(weight: .medium), trigger: hapticTrigger)
     }
     
     struct LoaderView: View {
@@ -233,7 +259,7 @@ struct SelectEmotionView: View {
                     RoundedRectangle(cornerRadius: 16)
                         .fill(AppTheme.cardElevatedBackground(for: colorScheme))
                 )
-                .glassEffect()
+                .adaptiveGlassEffect(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(AppTheme.cardStroke(for: colorScheme), lineWidth: 1)
@@ -249,55 +275,45 @@ struct SelectEmotionView: View {
         let descriptionText = emotionDescriptions[emotion.label] ?? ""
         let isFlipped = isEmotionFlipped(emotion)
         
-        return ZStack(alignment: .topTrailing) {
-            Group {
-                if isFlipped {
-                    emotionCardBack(
-                        emotion: emotion,
-                        descriptionText: descriptionText,
-                        keywordText: keywordText
-                    )
-                } else {
-                    emotionCardFront(emotion: emotion)
+        return Button {
+            selectEmotion(emotion)
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Group {
+                    if isFlipped {
+                        emotionCardBack(
+                            emotion: emotion,
+                            descriptionText: descriptionText,
+                            keywordText: keywordText
+                        )
+                    } else {
+                        emotionCardFront(emotion: emotion)
+                    }
                 }
+                .rotation3DEffect(
+                    .degrees(reduceMotion ? 0 : (isFlipped ? 180 : 0)),
+                    axis: (x: 0, y: 1, z: 0)
+                )
             }
-            .rotation3DEffect(
-                .degrees(reduceMotion ? 0 : (isFlipped ? 180 : 0)),
-                axis: (x: 0, y: 1, z: 0)
-            )
-        }
-        .frame(width: 150, height: 150)
-        .background {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(AppTheme.cardBackground(for: colorScheme))
-            RoundedRectangle(cornerRadius: 18)
-                .fill(AppTheme.emotionCardFill(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme))
-        }
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(AppTheme.emotionCardStroke(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), lineWidth: 1.2)
-        )
-        .shadow(color: AppTheme.emotionCardShadow(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), radius: 16, y: 8)
-        .scaleEffect(isSelected ? 1.03 : 1.0)
-        .contentShape(RoundedRectangle(cornerRadius: 18))
-        .onTapGesture {
-            if suppressedTapEmotionID == emotion.id || isFlipped {
-                return
+            .frame(width: 150, height: 150)
+            .background {
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(AppTheme.cardBackground(for: colorScheme))
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(AppTheme.emotionCardFill(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme))
             }
-            
-            if emotion.label == "Tidak yakin" {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                flippedEmotionID = nil
-                showingConfusedSheet = true
-            } else {
-                flippedEmotionID = nil
-                selectedEmotion = emotion.id
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(AppTheme.emotionCardStroke(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), lineWidth: 1.2)
             }
+            .shadow(color: AppTheme.emotionCardShadow(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), radius: 16, y: 8)
+            .scaleEffect(isSelected ? 1.03 : 1.0)
+            .contentShape(RoundedRectangle(cornerRadius: 18))
         }
-        .onLongPressGesture(minimumDuration: 0.03) {
+        .buttonStyle(.plain)
+        .onLongPressGesture(minimumDuration: 0.35) {
             toggleEmotionCard(emotion)
         }
-        .accessibilityAddTraits(.isButton)
         .accessibilityHint(emotion.label == "Tidak yakin" ? "Memilih bantuan memilih emosi. Tahan untuk melihat detail perasaan." : "Memilih emosi ini. Tahan untuk melihat detail perasaan.")
         .animation(.spring(response: 0.25, dampingFraction: 0.8), value: selectedEmotion)
     }
@@ -554,43 +570,34 @@ struct SelectEmotionView: View {
     
     // MARK: - Suggestion Chip - Large and Prominent
     func suggestionChipLarge(_ emotion: Emotion) -> some View {
-        VStack(spacing: 8) {
-            Text(emotion.emoji)
-                .font(.title)
-            
-            Text(emotion.label)
-                .font(.subheadline)
-                .fontWeight(.medium)
-                .foregroundColor(AppTheme.inverseText(for: colorScheme))
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 100)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(AppTheme.suggestionFill(accentColor: emotion.color, scheme: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(AppTheme.suggestionStroke(accentColor: emotion.color, scheme: colorScheme), lineWidth: 2)
-        )
-        .onTapGesture {
-            selectedEmotion = emotion.id
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            
-            isLoading = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                onNavigateToReflection(emotion)
-                isLoading = false
-                showingConfusedSheet = false
-                confusedStep = 0
-                confusedInput = ""
+        Button {
+            selectSuggestedEmotion(emotion)
+        } label: {
+            VStack(spacing: 8) {
+                Text(emotion.emoji)
+                    .font(.title)
+
+                Text(emotion.label)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.inverseText(for: colorScheme))
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 100)
+            .background {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(AppTheme.suggestionFill(accentColor: emotion.color, scheme: colorScheme))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(AppTheme.suggestionStroke(accentColor: emotion.color, scheme: colorScheme), lineWidth: 2)
             }
         }
+        .buttonStyle(.plain)
     }
     
 }
 
 #Preview {
-    SelectEmotionView { _ in }
+    SelectEmotionView { _, _ in }
         .preferredColorScheme(.dark)
 }

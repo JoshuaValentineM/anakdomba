@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import OSLog
 
 extension Notification.Name {
     static let reflectionDidSave = Notification.Name("reflectionDidSave")
@@ -23,7 +24,13 @@ private let emotionsList: [Emotion] = [
 ]
 
 struct ReflectionView: View {
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "com.joshuamanik.anakdomba",
+        category: "Reflection"
+    )
+
     let selectedEmotion: Emotion
+    var initialReviewText: String? = nil
     var existingReflection: UserReflection? = nil
     var onCloseToHome: (() -> Void)? = nil
     
@@ -53,9 +60,24 @@ struct ReflectionView: View {
     @State private var showReminderOffer = false
     @State private var reminderTime = Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? Date()
     @State private var reminderMessage: String?
+    @State private var showSaveError = false
+    @State private var saveErrorMessage = ""
+    @State private var initialDraft = ReflectionDraft()
+    @State private var hasInitializedDraft = false
+
+    private var currentDraft: ReflectionDraft {
+        ReflectionDraft(
+            presenceText: presenceText,
+            gratitudeText: gratitudeText,
+            reviewText: reviewText,
+            verseReflectionText: verseReflectionText,
+            songReflectionText: songReflectionText,
+            actionText: actionText
+        )
+    }
     
     private var hasChanges: Bool {
-        !gratitudeText.isEmpty || !reviewText.isEmpty || !verseReflectionText.isEmpty || !songReflectionText.isEmpty || !actionText.isEmpty
+        hasInitializedDraft && currentDraft != initialDraft
     }
     
     private func displayedSongs(from allSongs: [Song], preferredSong: Song? = nil) -> [Song] {
@@ -69,9 +91,21 @@ struct ReflectionView: View {
         return Array(allSongs.shuffled().prefix(3))
     }
     
+    private func presentSaveError(_ message: String) {
+        saveErrorMessage = message
+        showSaveError = true
+    }
+
     private func saveReflection() {
-        guard let verse = selectedVerse,
-              let song = songs.first else { return }
+        guard let verse = selectedVerse else {
+            presentSaveError("Ayat refleksi belum siap. Tunggu sebentar lalu coba lagi.")
+            return
+        }
+
+        guard let song = songs.first else {
+            presentSaveError("Lagu refleksi belum siap. Tunggu sebentar lalu coba lagi.")
+            return
+        }
         
         if isEditingMode, let existing = savedReflection {
             existing.gratitudeText = gratitudeText
@@ -83,15 +117,18 @@ struct ReflectionView: View {
             existing.verseText = verse.text
             existing.songTitle = song.title
             existing.songArtist = song.artist
-            existing.updatedAt = Date()
+            existing.updatedAt = .now
             do {
                 try modelContext.save()
                 savedReflection = existing
+                initialDraft = currentDraft
                 showReminderOffer = false
                 NotificationCenter.default.post(name: .reflectionDidSave, object: nil)
                 showSaveModal = true
             } catch {
-                print("Failed to update: \(error)")
+                modelContext.rollback()
+                Self.logger.error("Unable to update a reflection: \(error.localizedDescription, privacy: .private(mask: .hash))")
+                presentSaveError("Perubahan belum dapat disimpan. Periksa koneksi iCloud dan coba lagi.")
             }
         } else {
             let reflection = UserReflection(
@@ -113,13 +150,16 @@ struct ReflectionView: View {
                 try modelContext.save()
                 savedReflection = reflection
                 isEditingMode = true
+                initialDraft = currentDraft
                 showReminderOffer = !hasPromptedForReminder && !remindersEnabled
                 hasPromptedForReminder = true
                 syncReminderDateFromStorage()
                 NotificationCenter.default.post(name: .reflectionDidSave, object: nil)
                 showSaveModal = true
             } catch {
-                print("Failed to save: \(error)")
+                modelContext.rollback()
+                Self.logger.error("Unable to save a reflection: \(error.localizedDescription, privacy: .private(mask: .hash))")
+                presentSaveError("Refleksi belum dapat disimpan. Periksa koneksi iCloud dan coba lagi.")
             }
         }
     }
@@ -127,12 +167,64 @@ struct ReflectionView: View {
     private func closeToHome() {
         showSaveModal = false
         if let onCloseToHome {
-            DispatchQueue.main.async {
-                onCloseToHome()
-            }
+            onCloseToHome()
         } else {
             dismiss()
         }
+    }
+
+    private func handleBack() {
+        if hasChanges {
+            showDiscardAlert = true
+        } else {
+            dismiss()
+        }
+    }
+
+    private func initializeDraft() {
+        guard !hasInitializedDraft else { return }
+
+        if let existing = existingReflection {
+            isEditingMode = true
+            presenceText = existing.presenceText
+            gratitudeText = existing.gratitudeText
+            reviewText = existing.reviewText
+            verseReflectionText = existing.verseReflectionText
+            songReflectionText = existing.songReflectionText
+            actionText = existing.actionText
+            savedReflection = existing
+
+            if let matchedEmotion = emotionsList.first(where: { $0.label == existing.emotionLabel }) {
+                let content = emotionContents[matchedEmotion.label]
+                selectedVerse = content?.verses.first { $0.reference == existing.verseReference } ?? content?.verses.randomElement()
+
+                let savedSong = content?.songs.first {
+                    $0.title == existing.songTitle && $0.artist == existing.songArtist
+                } ?? Song(
+                    title: existing.songTitle,
+                    artist: existing.songArtist,
+                    category: .devotional,
+                    themes: [],
+                    sourceStatus: .needsReview
+                )
+
+                songs = displayedSongs(from: content?.songs ?? [], preferredSong: savedSong)
+            }
+
+            initialDraft = currentDraft
+        } else {
+            guard let content = emotionContents[selectedEmotion.label] else {
+                presentSaveError("Konten untuk perasaan ini belum tersedia. Silakan kembali dan pilih perasaan lain.")
+                return
+            }
+            selectedVerse = content.verses.randomElement()
+            songs = displayedSongs(from: content.songs)
+            presenceText = content.getPresenceText()
+            initialDraft = currentDraft
+            reviewText = initialReviewText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        }
+
+        hasInitializedDraft = true
     }
     
     private func syncReminderDateFromStorage() {
@@ -228,10 +320,8 @@ struct ReflectionView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button(action: {
-                    showDiscardAlert = true
-                }) {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(action: handleBack) {
                     Label("Kembali", systemImage: "chevron.left")
                         .font(.headline)
                         .labelStyle(.iconOnly)
@@ -239,10 +329,8 @@ struct ReflectionView: View {
                         .contentShape(Rectangle())
                 }
             }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Simpan") {
-                    saveReflection()
-                }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Simpan", action: saveReflection)
             }
         }
         .alert("Apakah kamu yakin ingin keluar?", isPresented: $showDiscardAlert) {
@@ -252,6 +340,10 @@ struct ReflectionView: View {
             }
         } message: {
             Text("Perubahan kamu tidak akan tersimpan jika kamu keluar sebelum menyimpan data.")
+        }
+        .alert("Refleksi belum tersimpan", isPresented: $showSaveError) {
+        } message: {
+            Text(saveErrorMessage)
         }
         .sheet(isPresented: $showSaveModal) {
             SaveSummaryView(
@@ -274,40 +366,7 @@ struct ReflectionView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        .onAppear {
-            if let existing = existingReflection {
-                isEditingMode = true
-                presenceText = existing.presenceText
-                gratitudeText = existing.gratitudeText
-                reviewText = existing.reviewText
-                verseReflectionText = existing.verseReflectionText
-                songReflectionText = existing.songReflectionText
-                actionText = existing.actionText
-                savedReflection = existing
-                
-                if let matchedEmotion = emotionsList.first(where: { $0.label == existing.emotionLabel }) {
-                    let content = emotionContents[matchedEmotion.label]
-                    selectedVerse = content?.verses.first { $0.reference == existing.verseReference } ?? content?.verses.randomElement()
-                    
-                    let savedSong = content?.songs.first {
-                        $0.title == existing.songTitle && $0.artist == existing.songArtist
-                    } ?? Song(
-                        title: existing.songTitle,
-                        artist: existing.songArtist,
-                        category: .devotional,
-                        themes: [],
-                        sourceStatus: .needsReview
-                    )
-                    
-                    songs = displayedSongs(from: content?.songs ?? [], preferredSong: savedSong)
-                }
-            } else {
-                let content = emotionContents[selectedEmotion.label]!
-                selectedVerse = content.verses.randomElement()
-                songs = displayedSongs(from: content.songs)
-                presenceText = content.getPresenceText()
-            }
-        }
+        .onAppear(perform: initializeDraft)
     }
 
     private var compactLayout: some View {
@@ -337,7 +396,7 @@ struct ReflectionView: View {
                     
                     VStack(alignment: .leading, spacing: sectionTitleContentSpacing) {
                         HStack {
-                            Text("Refleksi atas Perasaan " + selectedEmotion.label + "ku")
+                            Text("Refleksi atas Perasaan \(selectedEmotion.label)ku")
                                 .font(.title2)
                                 .bold()
                             
@@ -787,7 +846,7 @@ struct WizardStepView: View {
                         .font(.headline)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
-                        .glassEffect()
+                        .adaptiveGlassEffect(in: Capsule())
                         .foregroundColor(.primary)
                 }
             }
@@ -803,7 +862,7 @@ struct WizardStepView: View {
                         .font(.headline)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
-                        .glassEffect()
+                        .adaptiveGlassEffect(in: Capsule())
                         .foregroundColor(.primary)
                 }
             }

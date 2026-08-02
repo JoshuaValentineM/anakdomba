@@ -6,19 +6,31 @@
 //
 
 import CloudKit
+import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 import UserNotifications
 
 struct SettingsView: View {
+    private static let privacyPolicyURL = URL(string: "https://joshuavalentinem.github.io/anakdomba/privacy/")!
+    private static let supportURL = URL(string: "https://joshuavalentinem.github.io/anakdomba/support/")!
+
     @AppStorage(ReminderStorage.isEnabledKey) private var remindersEnabled = false
     @AppStorage(ReminderStorage.hourKey) private var reminderHour = 8
     @AppStorage(ReminderStorage.minuteKey) private var reminderMinute = 0
+    @AppStorage(ReminderStorage.hasPromptedAfterFirstSaveKey) private var hasPromptedForReminder = false
     
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \UserReflection.createdAt, order: .reverse) private var reflections: [UserReflection]
     @State private var reminderTime = SettingsView.defaultReminderDate
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
     @State private var iCloudStatus = "Memeriksa..."
     @State private var statusMessage: String?
+    @State private var dataStatusMessage: String?
+    @State private var exportDocument: ReflectionExportDocument?
+    @State private var isExporting = false
+    @State private var showDeleteAllConfirmation = false
     
     private static var defaultReminderDate: Date {
         Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? Date()
@@ -58,11 +70,53 @@ struct SettingsView: View {
             }
             
             Section {
-                Text("Tidak ada berbagi, ekspor, profil publik, akun aplikasi, atau server backend pada v1.")
+                Button(action: prepareExport) {
+                    Label("Ekspor Semua Refleksi", systemImage: "square.and.arrow.up")
+                }
+                .disabled(reflections.isEmpty)
+
+                Button(role: .destructive) {
+                    showDeleteAllConfirmation = true
+                } label: {
+                    Label("Hapus Semua Data", systemImage: "trash")
+                }
+                .disabled(reflections.isEmpty && !remindersEnabled)
+                .confirmationDialog(
+                    "Hapus semua data Anak Domba?",
+                    isPresented: $showDeleteAllConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button("Hapus Semua Data", role: .destructive, action: deleteAllData)
+                    Button("Batal", role: .cancel) { }
+                } message: {
+                    Text("Semua refleksi akan dihapus dari perangkat ini dan penghapusannya dapat tersinkron ke iCloud. Pengingat harian juga akan dimatikan. Tindakan ini tidak dapat dibatalkan.")
+                }
+
+                if let dataStatusMessage {
+                    Text(dataStatusMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Data Refleksi")
+            } footer: {
+                Text("Ekspor membuat arsip JSON yang dapat kamu simpan di Files. Anak Domba tidak mengunggah arsip tersebut ke server pengembang.")
+            }
+
+            Section {
+                Link(destination: Self.privacyPolicyURL) {
+                    Label("Kebijakan Privasi", systemImage: "hand.raised")
+                }
+
+                Link(destination: Self.supportURL) {
+                    Label("Dukungan", systemImage: "questionmark.circle")
+                }
+
+                Text("Tidak ada profil publik, akun aplikasi, iklan, analitik pihak ketiga, atau server backend pada v1.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Privasi")
+                Text("Privasi dan Dukungan")
             }
             
             Section {
@@ -83,6 +137,14 @@ struct SettingsView: View {
         }
         .navigationTitle("Pengaturan")
         .navigationBarTitleDisplayMode(.inline)
+        .fileExporter(
+            isPresented: $isExporting,
+            document: exportDocument,
+            contentType: .json,
+            defaultFilename: "Anak-Domba-Reflections"
+        ) { result in
+            handleExportResult(result)
+        }
         .task {
             syncReminderDateFromStorage()
             await refreshStatuses()
@@ -132,6 +194,46 @@ struct SettingsView: View {
         reminderTime = Calendar.current.date(
             from: DateComponents(hour: reminderHour, minute: reminderMinute)
         ) ?? Self.defaultReminderDate
+    }
+
+    private func prepareExport() {
+        do {
+            exportDocument = try ReflectionExporter.makeDocument(reflections: reflections)
+            dataStatusMessage = nil
+            isExporting = true
+        } catch {
+            dataStatusMessage = "Arsip refleksi belum dapat dibuat. Coba lagi."
+        }
+    }
+
+    private func handleExportResult(_ result: Result<URL, Error>) {
+        switch result {
+        case .success:
+            dataStatusMessage = "Arsip refleksi berhasil diekspor."
+        case .failure(let error):
+            if (error as? CocoaError)?.code != .userCancelled {
+                dataStatusMessage = "Arsip refleksi belum dapat disimpan. Coba lagi."
+            }
+        }
+        exportDocument = nil
+    }
+
+    private func deleteAllData() {
+        do {
+            for reflection in reflections {
+                modelContext.delete(reflection)
+            }
+            try modelContext.save()
+
+            ReminderScheduler.cancelDailyReminder()
+            remindersEnabled = false
+            hasPromptedForReminder = false
+            statusMessage = nil
+            dataStatusMessage = "Semua refleksi telah dihapus dan pengingat harian dimatikan."
+        } catch {
+            modelContext.rollback()
+            dataStatusMessage = "Data belum dapat dihapus. Periksa koneksi iCloud dan coba lagi."
+        }
     }
     
     private func refreshStatuses() async {

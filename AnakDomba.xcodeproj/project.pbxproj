@@ -7,51 +7,32 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		42DBB9262F99DF270011A85A /* AnakDombav2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnakDombav2.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42FB83BB2F888F3400EB2672 /* AnakDomba.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnakDomba.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000012F90000000000001 /* AnakDombaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnakDombaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		42DBB9272F99DF280011A85A /* Exceptions for "AnakDomba" folder in "AnakDombav2" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				AnakDombaApp.swift,
-				Assets.xcassets,
-				Components/PrimaryButton.swift,
-				Models/Emotion.swift,
-				Models/EmotionContent.swift,
-				Models/Reflection.swift,
-				Models/Song.swift,
-				Models/Verse.swift,
-				Resources/EmotionKeywords.swift,
-				Views/ContentView.swift,
-				Views/History/HistoryView.swift,
-				Views/Home/SelectEmotionView.swift,
-			);
-			target = 42DBB91F2F99DF270011A85A /* AnakDombav2 */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		42FB83BD2F888F3400EB2672 /* AnakDomba */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				42DBB9272F99DF280011A85A /* Exceptions for "AnakDomba" folder in "AnakDombav2" target */,
-			);
 			path = AnakDomba;
+			sourceTree = "<group>";
+		};
+		A10000022F90000000000002 /* AnakDombaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AnakDombaTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		42DBB9212F99DF270011A85A /* Frameworks */ = {
+		42FB83B82F888F3400EB2672 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		42FB83B82F888F3400EB2672 /* Frameworks */ = {
+		A10000042F90000000000004 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -65,6 +46,7 @@
 			isa = PBXGroup;
 			children = (
 				42FB83BD2F888F3400EB2672 /* AnakDomba */,
+				A10000022F90000000000002 /* AnakDombaTests */,
 				42FB83BC2F888F3400EB2672 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -73,7 +55,7 @@
 			isa = PBXGroup;
 			children = (
 				42FB83BB2F888F3400EB2672 /* AnakDomba.app */,
-				42DBB9262F99DF270011A85A /* AnakDombav2.app */,
+				A10000012F90000000000001 /* AnakDombaTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -81,28 +63,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		42DBB91F2F99DF270011A85A /* AnakDombav2 */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 42DBB9232F99DF270011A85A /* Build configuration list for PBXNativeTarget "AnakDombav2" */;
-			buildPhases = (
-				42DBB9202F99DF270011A85A /* Sources */,
-				42DBB9212F99DF270011A85A /* Frameworks */,
-				42DBB9222F99DF270011A85A /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				42FB83BD2F888F3400EB2672 /* AnakDomba */,
-			);
-			name = AnakDombav2;
-			packageProductDependencies = (
-			);
-			productName = AnakDomba;
-			productReference = 42DBB9262F99DF270011A85A /* AnakDombav2.app */;
-			productType = "com.apple.product-type.application";
-		};
 		42FB83BA2F888F3400EB2672 /* AnakDomba */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 42FB83C62F888F3500EB2672 /* Build configuration list for PBXNativeTarget "AnakDomba" */;
@@ -125,7 +85,40 @@
 			productReference = 42FB83BB2F888F3400EB2672 /* AnakDomba.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A10000082F90000000000008 /* AnakDombaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000B2F9000000000000B /* Build configuration list for PBXNativeTarget "AnakDombaTests" */;
+			buildPhases = (
+				A10000032F90000000000003 /* Sources */,
+				A10000042F90000000000004 /* Frameworks */,
+				A10000052F90000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000072F90000000000007 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000022F90000000000002 /* AnakDombaTests */,
+			);
+			name = AnakDombaTests;
+			packageProductDependencies = (
+			);
+			productName = AnakDombaTests;
+			productReference = A10000012F90000000000001 /* AnakDombaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000062F90000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 42FB83B32F888F3400EB2672 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 42FB83BA2F888F3400EB2672;
+			remoteInfo = AnakDomba;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXProject section */
 		42FB83B32F888F3400EB2672 /* Project object */ = {
@@ -138,18 +131,28 @@
 					42FB83BA2F888F3400EB2672 = {
 						CreatedOnToolsVersion = 26.4;
 						SystemCapabilities = {
+							com.apple.BackgroundModes = {
+								enabled = 1;
+							};
+							com.apple.Push = {
+								enabled = 1;
+							};
 							com.apple.iCloud = {
 								enabled = 1;
 							};
 						};
 					};
+					A10000082F90000000000008 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 42FB83BA2F888F3400EB2672;
+					};
 				};
 			};
 			buildConfigurationList = 42FB83B62F888F3400EB2672 /* Build configuration list for PBXProject "AnakDomba" */;
-			developmentRegion = en;
+			developmentRegion = id;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				id,
 				Base,
 			);
 			mainGroup = 42FB83B22F888F3400EB2672;
@@ -160,20 +163,20 @@
 			projectRoot = "";
 			targets = (
 				42FB83BA2F888F3400EB2672 /* AnakDomba */,
-				42DBB91F2F99DF270011A85A /* AnakDombav2 */,
+				A10000082F90000000000008 /* AnakDombaTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		42DBB9222F99DF270011A85A /* Resources */ = {
+		42FB83B92F888F3400EB2672 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		42FB83B92F888F3400EB2672 /* Resources */ = {
+		A10000052F90000000000005 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -183,14 +186,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		42DBB9202F99DF270011A85A /* Sources */ = {
+		42FB83B72F888F3400EB2672 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		42FB83B72F888F3400EB2672 /* Sources */ = {
+		A10000032F90000000000003 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -199,71 +202,15 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		A10000072F90000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 42FB83BA2F888F3400EB2672 /* AnakDomba */;
+			targetProxy = A10000062F90000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
-		42DBB9242F99DF270011A85A /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon v2";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 882Y5X32WU;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = anakdomba.AnakDombav2;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		42DBB9252F99DF270011A85A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon v2";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 882Y5X32WU;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = anakdomba.AnakDombav2;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 		42FB83C42F888F3500EB2672 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -317,7 +264,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -375,7 +322,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -392,15 +339,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = AnakDomba/AnakDomba.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 882Y5X32WU;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Configuration/AnakDomba-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -425,15 +368,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = AnakDomba/AnakDomba.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 882Y5X32WU;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Configuration/AnakDomba-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -451,18 +390,51 @@
 			};
 			name = Release;
 		};
+		A10000092F90000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 882Y5X32WU;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joshuamanik.anakdomba.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AnakDomba.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AnakDomba";
+			};
+			name = Debug;
+		};
+		A100000A2F9000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 882Y5X32WU;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joshuamanik.anakdomba.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AnakDomba.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AnakDomba";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		42DBB9232F99DF270011A85A /* Build configuration list for PBXNativeTarget "AnakDombav2" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				42DBB9242F99DF270011A85A /* Debug */,
-				42DBB9252F99DF270011A85A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		42FB83B62F888F3400EB2672 /* Build configuration list for PBXProject "AnakDomba" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -477,6 +449,15 @@
 			buildConfigurations = (
 				42FB83C72F888F3500EB2672 /* Debug */,
 				42FB83C82F888F3500EB2672 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A100000B2F9000000000000B /* Build configuration list for PBXNativeTarget "AnakDombaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000092F90000000000009 /* Debug */,
+				A100000A2F9000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

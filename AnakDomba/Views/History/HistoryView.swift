@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import OSLog
 
 private func emotionColor(for label: String) -> Color {
     switch label {
@@ -22,29 +23,25 @@ private func emotionColor(for label: String) -> Color {
 }
 
 struct HistoryView: View {
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "com.joshuamanik.anakdomba",
+        category: "History"
+    )
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
-    @State private var reflections: [UserReflection] = []
+    @Query(sort: \UserReflection.createdAt, order: .reverse) private var reflections: [UserReflection]
     @State private var selectedFilter: String? = nil
     @State private var selectedReflection: UserReflection?
     @State private var navigateToReflection = false
     @State private var reflectionToDelete: UserReflection?
     @State private var showDeleteAlert = false
+    @State private var showDataError = false
+    @State private var dataErrorMessage = ""
     
     func deleteReflection(_ reflection: UserReflection) {
         reflectionToDelete = reflection
         showDeleteAlert = true
-    }
-    
-    func loadReflections() {
-        do {
-            let descriptor = FetchDescriptor<UserReflection>(
-                sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
-            )
-            reflections = try modelContext.fetch(descriptor)
-        } catch {
-            print("Failed to load reflections: \(error)")
-        }
     }
     
     func confirmDelete() {
@@ -52,9 +49,11 @@ struct HistoryView: View {
         modelContext.delete(reflection)
         do {
             try modelContext.save()
-            loadReflections()
         } catch {
-            print("Failed to delete: \(error)")
+            modelContext.rollback()
+            Self.logger.error("Unable to delete a reflection: \(error.localizedDescription, privacy: .private(mask: .hash))")
+            dataErrorMessage = "Refleksi belum dapat dihapus. Periksa koneksi iCloud dan coba lagi."
+            showDataError = true
         }
         reflectionToDelete = nil
     }
@@ -94,7 +93,13 @@ struct HistoryView: View {
                 } else {
                     List {
                         ForEach(reflectionsToShow) { reflection in
-                            HistoryCardView(reflection: reflection)
+                            Button {
+                                selectedReflection = reflection
+                                navigateToReflection = true
+                            } label: {
+                                HistoryCardView(reflection: reflection)
+                            }
+                                .buttonStyle(.plain)
                                 .listRowBackground(Color.clear)
                                 .listRowSeparator(.hidden)
                                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -113,11 +118,6 @@ struct HistoryView: View {
                                         Label("Hapus", systemImage: "trash")
                                     }
                                 }
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    selectedReflection = reflection
-                                    navigateToReflection = true
-                                }
                         }
                     }
                     .listStyle(.plain)
@@ -128,12 +128,6 @@ struct HistoryView: View {
         .background(AppTheme.baseBackground(for: colorScheme))
         .navigationTitle("Riwayat")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            loadReflections()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .reflectionDidSave)) { _ in
-            loadReflections()
-        }
         .navigationDestination(isPresented: $navigateToReflection) {
             if let reflection = selectedReflection {
                 ReflectionView(
@@ -155,6 +149,10 @@ struct HistoryView: View {
             }
         } message: {
             Text("Refleksi ini akan dihapus secara permanen.")
+        }
+        .alert("Perubahan belum tersimpan", isPresented: $showDataError) {
+        } message: {
+            Text(dataErrorMessage)
         }
     }
     
