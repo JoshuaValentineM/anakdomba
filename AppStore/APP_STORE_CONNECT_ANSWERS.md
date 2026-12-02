@@ -22,7 +22,7 @@ Reasoning:
 
 Public privacy policy:
 
-`https://joshuavalentinem.github.io/anakdomba/privacy/`
+`https://anakdombaapp.github.io/privacy/`
 
 ## Export Compliance
 

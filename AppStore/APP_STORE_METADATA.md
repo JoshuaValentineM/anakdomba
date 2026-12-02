@@ -57,9 +57,9 @@ Kenali perasaanmu, renungkan firman Tuhan, dan simpan refleksi pribadimu dalam s
 
 ## URLs
 
-- Privacy policy URL: `https://joshuavalentinem.github.io/anakdomba/privacy/`
-- Support URL: `https://joshuavalentinem.github.io/anakdomba/support/`
-- Marketing URL: `https://joshuavalentinem.github.io/anakdomba/`
+- Privacy policy URL: `https://anakdombaapp.github.io/privacy/`
+- Support URL: `https://anakdombaapp.github.io/support/`
+- Marketing URL: `https://anakdombaapp.github.io/`
 - Support email: `joshuamanik14@gmail.com`
 
 ## App Review Notes Draft

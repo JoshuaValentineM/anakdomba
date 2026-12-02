@@ -39,7 +39,7 @@ Untuk membuat cadangan, buka **Pengaturan > Data Refleksi > Ekspor Semua Refleks
 
 ## Privasi
 
-Anak Domba tidak menggunakan iklan, pelacakan, atau analitik pihak ketiga. Baca kebijakan privasi publik di `https://joshuavalentinem.github.io/anakdomba/privacy/`.
+Anak Domba tidak menggunakan iklan, pelacakan, atau analitik pihak ketiga. Baca kebijakan privasi publik di `https://anakdombaapp.github.io/privacy/`.
 
 ---
 
@@ -84,4 +84,4 @@ To create a backup, open **Settings > Reflection Data > Export All Reflections**
 
 ## Privacy
 
-Anak Domba does not use advertising, tracking, or third-party analytics. Read the public privacy policy at `https://joshuavalentinem.github.io/anakdomba/privacy/`.
+Anak Domba does not use advertising, tracking, or third-party analytics. Read the public privacy policy at `https://anakdombaapp.github.io/privacy/`.
