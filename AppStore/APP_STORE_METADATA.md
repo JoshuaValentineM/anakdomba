@@ -10,7 +10,7 @@ Last updated: 2026-12-02
 - Version: `1.0`
 - Build `3`: uploaded to App Store Connect on August 2, 2026
 - Build `4`: release candidate with production Settings polish, uploaded August 2, 2026
-- Build `5`: the build live on the App Store (per App Store Connect). Release date approximately August 3, 2026.
+- Build `5`: the build live on the App Store (per App Store Connect). Release date August 3, 2026.
 - Status: **Live**
 - Primary language: Indonesian
 - Subtitle: `Refleksi Perasaan Umat Kristen`
@@ -84,5 +84,5 @@ The app lists worship-song titles and artists as reflection recommendations. It 
 - Confirm Digital Services Act trader status for EU distribution.
 - Add required iPhone screenshots.
 - Confirm the CloudKit production schema is deployed.
-- Done: version `1.0` is live on the App Store with build `5` (released approximately 2026-08-03).
+- Done: version `1.0` is live on the App Store with build `5` (released 2026-08-03).
 - For the next version: update this file with the new version, build and release notes, and re-check the CloudKit schema if the data model changes.

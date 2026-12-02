@@ -4,8 +4,8 @@
 
 ## Current State
 - **Live on the App Store** as version `1.0`, build `5` (per App Store Connect, confirmed by the owner).
-- Approximate release date: 3 August 2026 (owner's recollection; confirm the exact date in App Store Connect > Version Release).
-- CloudKit schema: believed deployed to Production (owner's recollection; confirm in CloudKit Console > Schema).
+- Release date: 3 August 2026 (confirmed by the owner).
+- CloudKit schema: deployed to Production (confirmed by the owner: data restores on a different iPhone).
 - **Build number:** the project is set to `CURRENT_PROJECT_VERSION = 5`, matching the live build. It was committed after release (the number was set in Xcode at archive time). Git tag `v1.0-build5` marks that commit. Whether build 5 had any other change beyond the number is unknown.
 - Minimum iOS: 17.0. iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), portrait-only.
 - iPad: an experimental layout exists (`ReflectionPadLayout.swift`) but is parked for v1. It may be developed later if needed.
@@ -229,8 +229,24 @@
 - `ReflectionView.swift` and `SelectEmotionView.swift` are very large; split into smaller feature views when next touched.
 - No CI.
 
+## Branching Rules
+| Branch | Purpose |
+|--------|---------|
+| `main` | Exactly what is live on the App Store. Every release is tagged `v<version>-build<N>`. |
+| `staging` | What is on TestFlight (release candidate). Bump the build number here before archiving. |
+| `development` | Integration branch for ongoing work. |
+| `feature/<name>` | One feature. Branch from `development`, merge back by pull request (squash). |
+| `fix/<name>` | Non-urgent bug fix. Same flow as `feature/`. |
+| `hotfix/<name>` | Urgent fix for the live app. Branch from `main`, merge into `main`, then merge `main` back into `staging` and `development`. |
+
+Flow: `feature/*` -> `development` -> `staging` (TestFlight) -> `main` (App Store, tag).
+- Promote `development` -> `staging` -> `main` with plain merges (not squash), so the same commits move up unchanged.
+- Never commit app code directly to `main` or `staging`. Docs-only fixes may go straight to `main`, then merge `main` down.
+- Archive builds only from `staging` (TestFlight) or `main` (release). Commit the build-number bump before archiving; each build number is used once.
+- Recommended on GitHub: protect `main` and `staging` (pull request required, no force-push).
+
 ## Release History
 - 2026-08-02: builds 3 and 4 uploaded to App Store Connect.
-- ~2026-08-03: version 1.0 released; live build is 5.
+- 2026-08-03: version 1.0 released; live build is 5.
 - 2026-12-02: project build number set to 5 to match the live build (tag `v1.0-build5`).
 - Full pre-release audit and checklist: [archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md](/Users/joshua/Projects/AnakDomba/archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md) (historical).
