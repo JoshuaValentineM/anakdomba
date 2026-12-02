@@ -5,7 +5,7 @@ Start with `PROJECT_CONTEXT.md`. Keep each fact in one place.
 | Doc | Purpose | Status |
 |-----|---------|--------|
 | `PROJECT_CONTEXT.md` | Current state, UX decisions, fragile areas, known cleanup, release history | Current. Update on every notable change. |
-| `AGENTS.md` | Quick orientation for coding agents (local only, git-ignored) | Current |
+| `AGENTS.md` | Short pointer and hard rules for coding agents (tracked in git) | Current |
 | `.impeccable.md` | Design philosophy | Current |
 | `AppStore/APP_STORE_METADATA.md` | App Store listing copy and settings | Current |
 | `AppStore/APP_STORE_CONNECT_ANSWERS.md` | Answers for App Store Connect forms | Current. Re-check on feature or SDK changes. |
