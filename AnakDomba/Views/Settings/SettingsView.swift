@@ -12,8 +12,8 @@ import UniformTypeIdentifiers
 import UserNotifications
 
 struct SettingsView: View {
-    private static let privacyPolicyURL = URL(string: "https://joshuavalentinem.github.io/anakdomba/privacy/")!
-    private static let supportURL = URL(string: "https://joshuavalentinem.github.io/anakdomba/support/")!
+    private static let privacyPolicyURL = URL(string: "https://anakdombaapp.github.io/privacy/")!
+    private static let supportURL = URL(string: "https://anakdombaapp.github.io/support/")!
 
     @AppStorage(ReminderStorage.isEnabledKey) private var remindersEnabled = false
     @AppStorage(ReminderStorage.hourKey) private var reminderHour = 8
