@@ -6,7 +6,7 @@
 - **Live on the App Store** as version `1.0`, build `5` (per App Store Connect, confirmed by the owner).
 - Approximate release date: 3 August 2026 (owner's recollection; confirm the exact date in App Store Connect > Version Release).
 - CloudKit schema: believed deployed to Production (owner's recollection; confirm in CloudKit Console > Schema).
-- **Repo vs. live build:** the committed project (`origin/main`, commit `e2f1863`) still sets `CURRENT_PROJECT_VERSION = 4`. The live build 5 was not committed with a matching version bump. Before the next release, commit the real build-5 state so the repo matches what shipped.
+- **Build number:** the project is set to `CURRENT_PROJECT_VERSION = 5`, matching the live build. It was committed after release (the number was set in Xcode at archive time). Git tag `v1.0-build5` marks that commit. Whether build 5 had any other change beyond the number is unknown.
 - Minimum iOS: 17.0. iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), portrait-only.
 - iPad: an experimental layout exists (`ReflectionPadLayout.swift`) but is parked for v1. It may be developed later if needed.
 - Tests: `AnakDombaTests` (emotion matching, draft state, export, persistence). No CI.
@@ -222,7 +222,6 @@
 - Re-verify history persistence after bigger SwiftData/model changes
 - Test CloudKit sync on two physical devices (Production environment) before any release that changes the data model. Changing the SwiftData model requires deploying the CloudKit schema to Production again.
 - Re-check any new or changed TB verse text and song metadata before each release (currently 21 verses; songs are title and artist only)
-- Commit the real build-5 state (see Current State)
 - Not yet done (from the pre-release checklist): Indonesian string catalog, reminder and content-integrity tests, a UI smoke test, and a visual check of the material fallback on iOS 17-25
 
 ## Known Cleanup (code, not yet done)
@@ -233,4 +232,5 @@
 ## Release History
 - 2026-08-02: builds 3 and 4 uploaded to App Store Connect.
 - ~2026-08-03: version 1.0 released; live build is 5.
+- 2026-12-02: project build number set to 5 to match the live build (tag `v1.0-build5`).
 - Full pre-release audit and checklist: [archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md](/Users/joshua/Projects/AnakDomba/archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md) (historical).
