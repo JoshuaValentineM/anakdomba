@@ -161,27 +161,6 @@ struct HomeView: View {
     }
 }
 
-struct PlusButton: View {
-    @Environment(\.colorScheme) private var colorScheme
-    
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(AppTheme.glassFallbackBackground(for: colorScheme))
-                .frame(width: 160, height: 160)
-                .adaptiveGlassEffect(in: Circle())
-                .overlay(
-                    Circle()
-                        .stroke(AppTheme.cardStroke(for: colorScheme), lineWidth: 1)
-                )
-            Image(systemName: "plus")
-                .font(.largeTitle)
-                .fontWeight(.semibold)
-                .accessibilityHidden(true)
-        }
-    }
-}
-
 #Preview {
     ContentView()
 }

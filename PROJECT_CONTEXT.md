@@ -9,7 +9,7 @@
 - **Build number:** the project is set to `CURRENT_PROJECT_VERSION = 5`, matching the live build. It was committed after release (the number was set in Xcode at archive time). Git tag `v1.0-build5` marks that commit. Whether build 5 had any other change beyond the number is unknown.
 - Minimum iOS: 17.0. iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), portrait-only.
 - iPad: an experimental layout exists (`ReflectionPadLayout.swift`) but is parked for v1. It may be developed later if needed.
-- Tests: `AnakDombaTests` (emotion matching, draft state, export, persistence). No CI.
+- Tests: `AnakDombaTests` (emotion matching, draft state, export, persistence). CI: GitHub Actions builds and runs tests.
 - No third-party dependencies. No developer-run backend.
 
 ## Project Summary
@@ -217,6 +217,7 @@
   - wrong emotion color when reopening
 
 ## Open Follow-up Areas
+- After merging `feature/code-cleanup`: build, run tests and re-verify the `Tidak yakin` sheet (it moved to its own file)
 - Re-verify `SelectEmotionView` card gestures in simulator after any future edits
 - Re-verify `Tidak yakin` helper sheet spacing and centering on smaller devices
 - Re-verify history persistence after bigger SwiftData/model changes
@@ -224,10 +225,9 @@
 - Re-check any new or changed TB verse text and song metadata before each release (currently 21 verses; songs are title and artist only)
 - Not yet done (from the pre-release checklist): Indonesian string catalog, reminder and content-integrity tests, a UI smoke test, and a visual check of the material fallback on iOS 17-25
 
-## Known Cleanup (code, not yet done)
-- `PlusButton` in `ContentView.swift` is unused leftover code; the real Home entry is the `Mulai Refleksi` link.
-- `ReflectionView.swift` and `SelectEmotionView.swift` are very large; split into smaller feature views when next touched.
-- No CI.
+## Known Cleanup
+- Done on `feature/code-cleanup`: removed unused `PlusButton`; split `ReflectionView.swift` (cards, save summary, wizard step into their own files) and moved the `Tidak yakin` sheet out of `SelectEmotionView.swift` into `SelectEmotionView+ConfusedSheet.swift`; added GitHub Actions CI (`.github/workflows/ci.yml`, build + tests on pull requests and pushes).
+- Remaining: `SelectEmotionView.swift` (~370 lines) and `ReflectionView.swift` (~430 lines) are still the biggest views; split further only with Xcode build verification.
 
 ## Branching Rules
 | Branch | Purpose |
