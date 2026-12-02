@@ -275,43 +275,51 @@ struct SelectEmotionView: View {
         let descriptionText = emotionDescriptions[emotion.label] ?? ""
         let isFlipped = isEmotionFlipped(emotion)
         
-        return Button {
-            selectEmotion(emotion)
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                Group {
-                    if isFlipped {
-                        emotionCardBack(
-                            emotion: emotion,
-                            descriptionText: descriptionText,
-                            keywordText: keywordText
-                        )
-                    } else {
-                        emotionCardFront(emotion: emotion)
-                    }
+        // Plain view with gestures instead of a Button: a Button claims the
+        // touch first, so a long-press attached to it never fired.
+        return ZStack(alignment: .topTrailing) {
+            Group {
+                if isFlipped {
+                    emotionCardBack(
+                        emotion: emotion,
+                        descriptionText: descriptionText,
+                        keywordText: keywordText
+                    )
+                } else {
+                    emotionCardFront(emotion: emotion)
                 }
-                .rotation3DEffect(
-                    .degrees(reduceMotion ? 0 : (isFlipped ? 180 : 0)),
-                    axis: (x: 0, y: 1, z: 0)
-                )
             }
-            .frame(width: 150, height: 150)
-            .background {
-                RoundedRectangle(cornerRadius: 18)
-                    .fill(AppTheme.cardBackground(for: colorScheme))
-                RoundedRectangle(cornerRadius: 18)
-                    .fill(AppTheme.emotionCardFill(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(AppTheme.emotionCardStroke(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), lineWidth: 1.2)
-            }
-            .shadow(color: AppTheme.emotionCardShadow(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), radius: 16, y: 8)
-            .scaleEffect(isSelected ? 1.03 : 1.0)
-            .contentShape(RoundedRectangle(cornerRadius: 18))
+            .rotation3DEffect(
+                .degrees(reduceMotion ? 0 : (isFlipped ? 180 : 0)),
+                axis: (x: 0, y: 1, z: 0)
+            )
         }
-        .buttonStyle(.plain)
+        .frame(width: 150, height: 150)
+        .background {
+            RoundedRectangle(cornerRadius: 18)
+                .fill(AppTheme.cardBackground(for: colorScheme))
+            RoundedRectangle(cornerRadius: 18)
+                .fill(AppTheme.emotionCardFill(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme))
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(AppTheme.emotionCardStroke(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), lineWidth: 1.2)
+        }
+        .shadow(color: AppTheme.emotionCardShadow(accentColor: emotion.color, isSelected: isSelected, scheme: colorScheme), radius: 16, y: 8)
+        .scaleEffect(isSelected ? 1.03 : 1.0)
+        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .onTapGesture {
+            selectEmotion(emotion)
+        }
         .onLongPressGesture(minimumDuration: 0.35) {
+            toggleEmotionCard(emotion)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Pilih emosi") {
+            selectEmotion(emotion)
+        }
+        .accessibilityAction(named: isFlipped ? "Tutup detail perasaan" : "Lihat detail perasaan") {
             toggleEmotionCard(emotion)
         }
         .accessibilityHint(emotion.label == "Tidak yakin" ? "Memilih bantuan memilih emosi. Tahan untuk melihat detail perasaan." : "Memilih emosi ini. Tahan untuk melihat detail perasaan.")
@@ -336,26 +344,28 @@ struct SelectEmotionView: View {
     }
     
     func emotionCardBack(emotion: Emotion, descriptionText: String, keywordText: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(emotion.label)
-                .font(.headline)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(colorScheme == .dark ? AppTheme.inverseText(for: colorScheme) : .primary)
             
             Text(descriptionText)
-                .font(.caption)
+                .font(.caption2)
                 .foregroundStyle(colorScheme == .dark ? AppTheme.secondaryInverseText(for: colorScheme) : .secondary)
-                .lineLimit(4)
+                .minimumScaleFactor(0.85)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             
             Spacer(minLength: 0)
             
             Text(keywordText)
                 .font(.caption2)
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.72) : .secondary)
-                .lineLimit(3)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
                 .multilineTextAlignment(.leading)
         }
-        .padding(14)
+        .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .rotation3DEffect(
             .degrees(reduceMotion ? 0 : 180),
