@@ -1,15 +1,27 @@
 # AnakDomba - Project Context
 
+> Doc map: see [DOCUMENTATION.md](/Users/joshua/Projects/AnakDomba/DOCUMENTATION.md). Last reviewed: 2026-12-02.
+
+## Current State
+- **Live on the App Store** as version `1.0`, build `5` (per App Store Connect, confirmed by the owner).
+- Approximate release date: 3 August 2026 (owner's recollection; confirm the exact date in App Store Connect > Version Release).
+- CloudKit schema: believed deployed to Production (owner's recollection; confirm in CloudKit Console > Schema).
+- **Repo vs. live build:** the committed project (`origin/main`, commit `e2f1863`) still sets `CURRENT_PROJECT_VERSION = 4`. The live build 5 was not committed with a matching version bump. Before the next release, commit the real build-5 state so the repo matches what shipped.
+- Minimum iOS: 17.0. iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), portrait-only.
+- iPad: an experimental layout exists (`ReflectionPadLayout.swift`) but is parked for v1. It may be developed later if needed.
+- Tests: `AnakDombaTests` (emotion matching, draft state, export, persistence). No CI.
+- No third-party dependencies. No developer-run backend.
+
 ## Project Summary
 - Project: `AnakDomba`
 - Platform: iOS app built with SwiftUI
 - Persistence: SwiftData with private CloudKit sync on the main `AnakDomba` target
 - App purpose: emotion-based Christian reflection flow with verse/song guidance and saved reflection history
-- Current development focus: maximize the iPhone experience and prepare the app for App Store release
+- Current development focus: post-launch maintenance and planning the next version
 - Current main flow:
-  - `ContentView` -> `HomeView` -> `SelectEmotionView` -> `ReflectionView`
+  - `ContentView` -> `HomeView` -> (`Mulai Refleksi` link) -> `SelectEmotionView` -> `ReflectionView`
   - Saved reflections are shown in `HistoryView`
-  - Home gear opens `SettingsView` for reminders, notification status, and iCloud status
+  - Home gear opens `SettingsView` for reminders, notification status, iCloud status, JSON export of all reflections, delete-all-data, and privacy/support links
 
 ## Important Files
 - [AnakDombaApp.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/AnakDombaApp.swift)
@@ -27,7 +39,7 @@
 - [HistoryView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/History/HistoryView.swift)
   - Reflection history list and navigation back into saved reflections
 - [SettingsView.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Views/Settings/SettingsView.swift)
-  - Reminder setup, notification permission status, and iCloud account status
+  - Reminder setup, notification permission status, iCloud account status, export all reflections (JSON to Files), delete all data, content attribution, privacy/support links
 - [ReminderScheduler.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Services/ReminderScheduler.swift)
   - Local daily devotional reminder scheduling
 - [PrimaryButton.swift](/Users/joshua/Projects/AnakDomba/AnakDomba/Components/PrimaryButton.swift)
@@ -60,10 +72,10 @@
 ## Current UX Decisions
 
 ### Current Product Focus
-- Prioritize iPhone polish and App Store readiness.
-- Keep the existing iPad reflection layout available, but avoid expanding iPad-specific work until the iPhone flow feels solid.
+- v1 is live. Prioritize stability, then the next version's scope.
+- Keep the existing iPad reflection layout available, but avoid expanding iPad-specific work unless the owner decides to.
 - V1 is iPhone-only for the main `AnakDomba` target.
-- Reflection notes are private user content; v1 has no sharing/export/public account surface.
+- Reflection notes are private user content; v1 has no social sharing, public profiles, or accounts. The only data-out feature is a private JSON export saved to the Files app (no upload to any server) plus delete-all-data.
 - Bible content uses a small TB © LAI 1974 verse dataset with attribution and original devotional prompts.
 - Songs stay metadata-only: title and artist, with no lyrics, audio, album art, Spotify, streaming links, or external playback.
 
@@ -208,6 +220,17 @@
 - Re-verify `SelectEmotionView` card gestures in simulator after any future edits
 - Re-verify `Tidak yakin` helper sheet spacing and centering on smaller devices
 - Re-verify history persistence after bigger SwiftData/model changes
-- Test CloudKit sync on two signed-in devices/simulators before App Store submission
-- Archive the main `AnakDomba` target after Apple Developer portal capabilities/profiles are confirmed
-- Re-check every shipped TB verse text and song metadata before App Store submission
+- Test CloudKit sync on two physical devices (Production environment) before any release that changes the data model. Changing the SwiftData model requires deploying the CloudKit schema to Production again.
+- Re-check any new or changed TB verse text and song metadata before each release (currently 21 verses; songs are title and artist only)
+- Commit the real build-5 state (see Current State)
+- Not yet done (from the pre-release checklist): Indonesian string catalog, reminder and content-integrity tests, a UI smoke test, and a visual check of the material fallback on iOS 17-25
+
+## Known Cleanup (code, not yet done)
+- `PlusButton` in `ContentView.swift` is unused leftover code; the real Home entry is the `Mulai Refleksi` link.
+- `ReflectionView.swift` and `SelectEmotionView.swift` are very large; split into smaller feature views when next touched.
+- No CI.
+
+## Release History
+- 2026-08-02: builds 3 and 4 uploaded to App Store Connect.
+- ~2026-08-03: version 1.0 released; live build is 5.
+- Full pre-release audit and checklist: [archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md](/Users/joshua/Projects/AnakDomba/archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md) (historical).

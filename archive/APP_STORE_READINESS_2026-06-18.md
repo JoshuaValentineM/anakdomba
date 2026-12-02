@@ -1,3 +1,5 @@
+> **Historical document. Not current.** Written before the App Store release (live as version 1.0, build 5). Kept for history only. For the current state, see `PROJECT_CONTEXT.md` and `DOCUMENTATION.md`.
+
 # AnakDomba App Store V1 Readiness
 
 Reviewed: 2026-06-18

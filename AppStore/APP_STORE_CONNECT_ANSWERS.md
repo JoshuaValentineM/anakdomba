@@ -1,8 +1,8 @@
 # Anak Domba — App Store Connect Answer Sheet
 
-Last updated: 2026-08-02
+Last updated: 2026-12-02
 
-Use this sheet when completing the App Store Connect forms for version `1.0`, build `4`. Re-check every answer if the app's features or SDKs change.
+Status: version `1.0` is live (build `5`). These answers were prepared with build `4` (the committed project version) and were used for the release. Use this sheet when completing the App Store Connect forms. Re-check every answer if the app's features or SDKs change.
 
 ## App Privacy
 

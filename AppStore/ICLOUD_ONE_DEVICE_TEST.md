@@ -1,6 +1,6 @@
 # Anak Domba — One-iPhone iCloud Test
 
-Use this procedure with the TestFlight release candidate. TestFlight uses the Production CloudKit environment; an ordinary Xcode Debug build normally uses Development and should not be compared with TestFlight data.
+Use this procedure with a TestFlight build or the live App Store build. TestFlight uses the Production CloudKit environment; an ordinary Xcode Debug build normally uses Development and should not be compared with TestFlight data.
 
 ## Before Testing
 
