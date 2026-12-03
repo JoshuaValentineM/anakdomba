@@ -19,7 +19,7 @@
 - **Build number:** the project is set to `CURRENT_PROJECT_VERSION = 5`, matching the live build. It was committed after release (the number was set in Xcode at archive time). Git tag `v1.0-build5` marks that commit. Whether build 5 had any other change beyond the number is unknown.
 - Minimum iOS: 17.0. iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), portrait-only.
 - iPad: an experimental layout exists (`ReflectionPadLayout.swift`) but is parked for v1. It may be developed later if needed.
-- Tests: `AnakDombaTests` (unit tests: emotion matching, draft state, export, persistence) and `AnakDombaUITests` (XCUITest: emotion card tap, long-press flip and close, long-press not selecting, `Tidak yakin` sheet, plus an on-demand screen tour). CI: GitHub Actions (`.github/workflows/ci.yml`) builds and runs both on pull requests. It has not yet been seen to run on GitHub; check the Actions tab after the next pull request.
+- Tests: `AnakDombaTests` (unit tests: emotion matching, draft state, export, persistence) and `AnakDombaUITests` (XCUITest: emotion card tap, long-press flip and close, long-press not selecting, `Tidak yakin` sheet, plus an on-demand screen tour). CI: GitHub Actions (`.github/workflows/ci.yml`) builds and runs both on pull requests and pushes. Every run from PR #2 to PR #4 failed: with `CODE_SIGNING_ALLOWED=NO` the app crashed at launch inside CloudKit's container setup (reproduced locally 2026-12-03). CI now uses ad-hoc signing (`CODE_SIGN_IDENTITY=-`, no team), which passes locally.
 - `development` is ahead of `main` and `staging` (see Next Release).
 - No third-party dependencies. No developer-run backend.
 
@@ -309,7 +309,6 @@ Status: **idea only, nothing decided or built.** Source: owner's brainstorm with
 ## Risks and Open Questions
 - **Public site moved; old repo must stay public until 1.1 is live.** The privacy and support pages now live in the public repo `AnakDombaApp/anakdombaapp.github.io` at `https://anakdombaapp.github.io/` (privacy at `/privacy/`, support at `/support/`). The app code and `AppStore/` docs use the new URLs from this branch on. Build 5 (live) still links to the old `joshuavalentinem.github.io/anakdomba` pages, and those links die when this repo goes private. Order: ship 1.1 with new links, change Privacy Policy, Support and Marketing URLs in App Store Connect with the 1.1 submission, then make this repo private. The copy of the pages in `docs/` is kept only for the old URLs; edit the pages in the new repo from now on.
 - Free private repos have a limited Actions quota, and macOS runners use it 10 times faster. The CI workflow may use it up quickly.
-- CI workflow has not been seen running on GitHub yet.
 - Whether build 5 contained any change besides the build number is unknown.
 - The paired-reflection feature may conflict with the app's privacy promise (see above).
 
