@@ -4,13 +4,12 @@
 >
 > **This is the single source of truth for agents and humans.** Read it fully before changing anything. Update it in the same commit as the change (see "How To Update This File").
 
-## Next Release (in planning)
+## Next Release: 1.1 (planned, ready for execution)
+- **The plan lives in [plans/release-1.1/PLAN.md](/Users/joshua/Projects/AnakDomba/plans/release-1.1/PLAN.md)**, with [DESIGN.md](/Users/joshua/Projects/AnakDomba/plans/release-1.1/DESIGN.md) and [COMPANION.md](/Users/joshua/Projects/AnakDomba/plans/release-1.1/COMPANION.md). An executing agent starts there. Keep task status in that file, not here.
 - **Target: version `1.1`, build `1`** on `staging` (TestFlight), then `main`. Decided by the owner. Apple allows build numbers to restart at 1 for a new version number.
-- `development` already contains (verified by the owner: "app runs well"): the long-press fix, full feeling detail on the card back, the `PlusButton` removal, split views and CI. These are in no released build yet. The live app (1.0 build 5) still has the long-press bug.
-- Planned scope (owner's list, not yet detailed):
-  1. **UI/UX polish**: improve UI quality and UX, and remove anything users should not see.
-  2. **Paired reflection ("Reflection Companion")**: see "Roadmap Idea: Reflection Companion". Open question: whether it ships in 1.1 or later (agent recommendation: later, after a feasibility spike).
-- Each feature must state up front: does it change the SwiftData model, the minimum iOS version, the privacy policy, or the App Privacy labels? If the model changes, deploy the CloudKit schema to Production before release.
+- `development` already contains (verified by the owner: "app runs well"): the long-press fix, full feeling detail on the card back, the `PlusButton` removal, split views, UI tests and working CI. These are in no released build yet. The live app (1.0 build 5) still has the long-press bug.
+- Scope (owner, 2026-12-03): design refinement (warm base, Home as a daily page, fuller emotion colour on the grid and reflection screen, fixes per screen) and **Partner Refleksi** (one trusted partner: presence, shared streak, nudges, support requests; partners never see reflections), gated by a feasibility spike.
+- No SwiftData model change in 1.1. Partner Refleksi adds CloudKit record types, so the CloudKit schema must be deployed to Production before the first 1.1 TestFlight build.
 
 ## Current State
 - **Live on the App Store** as version `1.0`, build `5` (per App Store Connect, confirmed by the owner).
@@ -100,7 +99,7 @@
 - Songs stay metadata-only: title and artist, with no lyrics, audio, album art, Spotify, streaming links, or external playback.
 
 ### Select Emotion Screen
-- Keep `Bagaimana wajahmu saat ini?` as the navigation title only
+- Keep `Bagaimana wajahmu saat ini?` as the navigation title only (1.1 changes it to `Bagaimana hatimu hari ini?`, see `plans/release-1.1/DESIGN.md`)
 - Subtitle/helper text under it:
   - `Pilih yang sesuai dengan perasaanmu.`
   - `Tahan untuk melihat detail perasaan.`
@@ -123,7 +122,7 @@
 - Title-to-content spacing was normalized
 - Song carousel top alignment was fixed so its gap matches other sections
 - Reflection step area uses a progress bar instead of a simple divider
-- Reflection text editor is fixed-height and scrolls internally
+- Reflection text editor is fixed-height and scrolls internally (1.1 may revisit this at stop point S1, see `plans/release-1.1/DESIGN.md`)
 - Reflection card height was reduced from the earlier larger version
 - Verse cards show reference, full TB verse text, original prompt, and compact LAI attribution.
 
@@ -271,28 +270,15 @@ Flow: `feature/*` -> `development` -> `staging` (TestFlight) -> `main` (App Stor
 - 2026-08-03: version 1.0 released; live build is 5.
 - 2026-12-02: project build number set to 5 to match the live build (tag `v1.0-build5`).
 - 2026-12-02: `development` and `staging` created. PR #1 (long-press fix) and PR #2 (code cleanup, CI) merged into `development`.
+- 2026-12-02: PR #3 (agent context docs) and PR #4 (new privacy and support site URLs) merged into `development`.
+- 2026-12-03: PR #5 (UI test target, CI signing fix) merged into `development`; first green CI run.
 - Full pre-release audit and checklist: [archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md](/Users/joshua/Projects/AnakDomba/archive/APP_STORE_DEPLOYMENT_PROGRESS_2026-08-02.md) (historical).
 
-## Roadmap Idea: Reflection Companion (paired reflection)
-Status: **idea only, nothing decided or built.** Source: owner's brainstorm with Codex, 2026-12.
-
-**Concept:** pair with one deeply trusted person (partner, close friend, family) to reflect "together without giving up private space". Not monitoring, not social networking.
-
-**Sharing levels (one default):** reflections stay private unless the user deliberately shares.
-1. Presence only (default): "reflected today". No emotion or text.
-2. Emotional signal: a chosen emotion or message, optionally a support request.
-3. Selected reflection: user explicitly shares one excerpt, with preview. Never auto-share a whole reflection.
-
-**Candidate features:** gentle nudges (no "you haven't reflected" wording), shared weekly rhythm with grace days (no competitive streaks), support requests (pray for me, check in later, I'd like to talk, no response needed), reflect-together session (same verse, separate private answers), consent-based weekly recap.
-
-**Safeguards from the brainstorm:** both people must accept pairing; per-category sharing controls; easy private unpairing; no journal text or sensitive emotions in notifications; nudge frequency limits and pause mode; no religiously coercive wording. Start one-to-one only.
-
-**Open technical and policy questions (agent assessment, unverified):**
-- It conflicts with the current promise "no developer server; data only on device and private iCloud". Two people need a shared channel.
-- SwiftData's CloudKit sync does not share data between different iCloud accounts. Options: raw CloudKit sharing (large change to the storage layer) or a developer server (breaks the promise, changes the privacy policy and App Privacy labels).
-- Needs push notifications, a CloudKit schema change, and App Review attention.
-- "I'd like to talk" style signals raise a safety question for users in distress.
-- Recommendation: a short feasibility spike first (architecture, privacy impact, review risk), then decide the release (1.2 or 2.0). Do not start building before the spike.
+## Partner Refleksi (paired reflection)
+Status: **planned for 1.1**, gated by a feasibility spike. The full spec is in [plans/release-1.1/COMPANION.md](/Users/joshua/Projects/AnakDomba/plans/release-1.1/COMPANION.md); keep details there.
+- One trusted partner. Shares only presence ("reflected today"), a shared streak, nudges and support requests. Partners never see reflections.
+- No developer server: proposed approach is a CloudKit zone shared with `CKShare`, separate from the SwiftData store (unverified until the spike).
+- Later ideas from the owner's brainstorm with Codex (2026-12), not in 1.1: sharing a chosen emotion or one reflection excerpt, a reflect-together session, a weekly recap, small groups.
 
 ## Decision Log
 | Date | Decision | Reason |
@@ -305,12 +291,18 @@ Status: **idea only, nothing decided or built.** Source: owner's brainstorm with
 | 2026-12-02 | No branch protection on GitHub | Owner's choice; repo may become private on the free plan |
 | 2026-12-02 | `PROJECT_CONTEXT.md` is the single agent-facing context file; `AGENTS.md` is tracked in git and points to it | Avoid two files drifting; git-ignored `AGENTS.md` was invisible to fresh clones and CI |
 | 2026-12-03 | Added the `AnakDombaUITests` target (XCUITest, no dependencies) | Lets agents drive the app and take screenshots without the owner, and guards the card gestures in CI |
+| 2026-12-03 | CI uses ad-hoc signing instead of `CODE_SIGNING_ALLOWED=NO` | Unsigned builds crashed at launch in CloudKit setup, so every CI run had failed |
+| 2026-12-03 | Partner Refleksi ships in 1.1, after a feasibility spike passes | Owner's choice: all 1.1 work goes through one release. Spike guards the no-server promise |
+| 2026-12-03 | Design direction: warm base, Home as a daily page, fuller emotion colour only on the grid and reflection screen | Owner found the UI plain; refine rather than redesign (see `plans/release-1.1/DESIGN.md`) |
+| 2026-12-03 | Shared streak: a day counts when both reflect; 2 grace days per week; pausing presence pauses the streak for both, without saying who | Support without blame or surveillance |
+| 2026-12-03 | Home verse of the day comes from the 21 verified verses, fixed per date | No new TB quotations; the old Home list changed on every launch |
+| 2026-12-03 | Plans live in md files under `plans/`; executing agents ask the owner before every commit, push and merge | Owner plans with one agent and hands execution to another; keeps plans and context persistent |
 
 ## Risks and Open Questions
 - **Public site moved; old repo must stay public until 1.1 is live.** The privacy and support pages now live in the public repo `AnakDombaApp/anakdombaapp.github.io` at `https://anakdombaapp.github.io/` (privacy at `/privacy/`, support at `/support/`). The app code and `AppStore/` docs use the new URLs from this branch on. Build 5 (live) still links to the old `joshuavalentinem.github.io/anakdomba` pages, and those links die when this repo goes private. Order: ship 1.1 with new links, change Privacy Policy, Support and Marketing URLs in App Store Connect with the 1.1 submission, then make this repo private. The copy of the pages in `docs/` is kept only for the old URLs; edit the pages in the new repo from now on.
-- Free private repos have a limited Actions quota, and macOS runners use it 10 times faster. The CI workflow may use it up quickly.
+- Free private repos get 2,000 Actions minutes a month, and macOS minutes count 10 times. One CI run takes about 19 minutes (about 190 counted minutes), and each pull request triggers a run on the PR and another on the merge push. Decide before going private whether to run UI tests on fewer branches.
 - Whether build 5 contained any change besides the build number is unknown.
-- The paired-reflection feature may conflict with the app's privacy promise (see above).
+- Partner Refleksi must keep the "no developer server" promise; if the spike shows it cannot, it moves out of 1.1 (see `plans/release-1.1/COMPANION.md`).
 
 ## How To Update This File
 For any agent or human working on this project:
