@@ -6,9 +6,27 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		A10000062F90000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 42FB83B32F888F3400EB2672 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 42FB83BA2F888F3400EB2672;
+			remoteInfo = AnakDomba;
+		};
+		A100000C2F9000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 42FB83B32F888F3400EB2672 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 42FB83BA2F888F3400EB2672;
+			remoteInfo = AnakDomba;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		42FB83BB2F888F3400EB2672 /* AnakDomba.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnakDomba.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000012F90000000000001 /* AnakDombaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnakDombaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A100000D2F9000000000000D /* AnakDombaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnakDombaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -20,6 +38,11 @@
 		A10000022F90000000000002 /* AnakDombaTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AnakDombaTests;
+			sourceTree = "<group>";
+		};
+		A100000E2F9000000000000E /* AnakDombaUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AnakDombaUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -39,6 +62,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A100000F2F9000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -47,6 +77,7 @@
 			children = (
 				42FB83BD2F888F3400EB2672 /* AnakDomba */,
 				A10000022F90000000000002 /* AnakDombaTests */,
+				A100000E2F9000000000000E /* AnakDombaUITests */,
 				42FB83BC2F888F3400EB2672 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -56,6 +87,7 @@
 			children = (
 				42FB83BB2F888F3400EB2672 /* AnakDomba.app */,
 				A10000012F90000000000001 /* AnakDombaTests.xctest */,
+				A100000D2F9000000000000D /* AnakDombaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -108,17 +140,30 @@
 			productReference = A10000012F90000000000001 /* AnakDombaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-/* End PBXNativeTarget section */
-
-/* Begin PBXContainerItemProxy section */
-		A10000062F90000000000006 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 42FB83B32F888F3400EB2672 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 42FB83BA2F888F3400EB2672;
-			remoteInfo = AnakDomba;
+		A10000102F90000000000010 /* AnakDombaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000162F90000000000016 /* Build configuration list for PBXNativeTarget "AnakDombaUITests" */;
+			buildPhases = (
+				A10000112F90000000000011 /* Sources */,
+				A100000F2F9000000000000F /* Frameworks */,
+				A10000122F90000000000012 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000132F90000000000013 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A100000E2F9000000000000E /* AnakDombaUITests */,
+			);
+			name = AnakDombaUITests;
+			packageProductDependencies = (
+			);
+			productName = AnakDombaUITests;
+			productReference = A100000D2F9000000000000D /* AnakDombaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-/* End PBXContainerItemProxy section */
+/* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
 		42FB83B32F888F3400EB2672 /* Project object */ = {
@@ -146,6 +191,10 @@
 						CreatedOnToolsVersion = 26.4;
 						TestTargetID = 42FB83BA2F888F3400EB2672;
 					};
+					A10000102F90000000000010 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 42FB83BA2F888F3400EB2672;
+					};
 				};
 			};
 			buildConfigurationList = 42FB83B62F888F3400EB2672 /* Build configuration list for PBXProject "AnakDomba" */;
@@ -164,6 +213,7 @@
 			targets = (
 				42FB83BA2F888F3400EB2672 /* AnakDomba */,
 				A10000082F90000000000008 /* AnakDombaTests */,
+				A10000102F90000000000010 /* AnakDombaUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -177,6 +227,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000052F90000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000122F90000000000012 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -200,6 +257,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000112F90000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -207,6 +271,11 @@
 			isa = PBXTargetDependency;
 			target = 42FB83BA2F888F3400EB2672 /* AnakDomba */;
 			targetProxy = A10000062F90000000000006 /* PBXContainerItemProxy */;
+		};
+		A10000132F90000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 42FB83BA2F888F3400EB2672 /* AnakDomba */;
+			targetProxy = A100000C2F9000000000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -432,6 +501,44 @@
 			};
 			name = Release;
 		};
+		A10000142F90000000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 882Y5X32WU;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joshuamanik.anakdomba.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = AnakDomba;
+			};
+			name = Debug;
+		};
+		A10000152F90000000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 882Y5X32WU;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joshuamanik.anakdomba.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = AnakDomba;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -458,6 +565,15 @@
 			buildConfigurations = (
 				A10000092F90000000000009 /* Debug */,
 				A100000A2F9000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000162F90000000000016 /* Build configuration list for PBXNativeTarget "AnakDombaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000142F90000000000014 /* Debug */,
+				A10000152F90000000000015 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -15,7 +15,8 @@
 
 - Open `AnakDomba.xcodeproj` in Xcode
 - Select an iOS Simulator (e.g., iPhone 17)
-- Press `Cmd + R` to run; `Cmd + U` runs `AnakDombaTests`
+- Press `Cmd + R` to run; `Cmd + U` runs `AnakDombaTests` and `AnakDombaUITests`
+- Agents building from a sandboxed shell: see `PROJECT_CONTEXT.md` > Building and Testing for the required compiler flag and the screen tour
 
 ## Key Files
 
@@ -34,6 +35,7 @@
 | `Services/` | `PersistenceController`, `ReminderScheduler`, `EmotionMatcher`, `ReflectionExporter` |
 | `Components/`, `Theme/` | Reusable UI (glass effect, emotion backgrounds) and theme |
 | `AnakDombaTests/` | Unit tests: emotion matcher, draft state, export, persistence |
+| `AnakDombaUITests/` | XCUITest: emotion card gestures, `Tidak yakin` sheet, on-demand screen tour |
 | `AppStore/` | App Store Connect answers, metadata, privacy/support drafts, iCloud test plan |
 | `docs/` | Public GitHub Pages site (privacy, support). Do not put internal or private docs here. |
 
