@@ -4,6 +4,7 @@
 
 - **Type**: SwiftUI iOS app, iPhone-only, portrait-only (iOS 17.0+)
 - **Status**: Live on the App Store (version 1.0, build 5). Next planned release: 1.1 build 1. See `PROJECT_CONTEXT.md` > Next Release and Current State.
+- **Executing 1.1?** Start at `plans/release-1.1/PLAN.md`.
 - **Read `PROJECT_CONTEXT.md` first.** It is the single source of truth. Update it in the same commit as any change (see its "How To Update This File").
 - **Language**: Swift, no third-party dependencies
 - **UI language**: Indonesian
